@@ -672,6 +672,16 @@ export const RO = {
       updateCheck: 'Ultima verificare actualizări',
       updateAvailable: 'Versiune disponibilă',
       upToDate: 'Ești la zi',
+      updateNow: 'Verifică acum',
+      updateChecking: 'Se verifică…',
+      updateCheckedOk: 'Actualizările au fost verificate.',
+      updateCheckedFail: 'Verificarea actualizărilor a eșuat.',
+      updateError: {
+        timeout: 'Timeout la verificarea actualizărilor',
+        network: 'Rețea indisponibilă sau CORS',
+        http: 'HTTP {status}',
+        ratelimit: 'Limită GitHub atinsă',
+      },
       testOk: 'Conexiunea funcționează.',
       testFailed: 'Conexiunea a eșuat.',
       reason: {

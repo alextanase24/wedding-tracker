@@ -1,13 +1,19 @@
-import { Injectable, Signal, signal } from '@angular/core';
+import { Injectable, Signal, isDevMode, signal } from '@angular/core';
 
 import { APP_VERSION } from '../app-version';
-import { LATEST_RELEASE_URL, UPDATE_CACHE_KEY, UPDATE_CHECK_INTERVAL_MS, UpdateInfo } from '../app-info';
+import { LATEST_RELEASE_URL, UpdateInfo } from '../app-info';
 import { isNewerVersion } from '../version';
 
-interface CachedCheck {
+export type UpdateErrorCode = 'timeout' | 'network' | 'http' | 'ratelimit';
+
+export interface UpdateError {
   at: number;
-  info: UpdateInfo | null;
+  code: UpdateErrorCode;
+  status?: number;
 }
+
+const REQUEST_TIMEOUT_MS: number = 8_000;
+const LEGACY_CACHE_KEY: string = 'wt:update-check';
 
 /** Verifică ultimul release GitHub și expune eventuala versiune nouă. */
 @Injectable({ providedIn: 'root' })
@@ -16,35 +22,73 @@ export class UpdateService {
   readonly available: Signal<UpdateInfo | null> = this.state.asReadonly();
   private readonly checkAt = signal<number | null>(null);
   readonly lastCheckAt: Signal<number | null> = this.checkAt.asReadonly();
+  private readonly error = signal<UpdateError | null>(null);
+  readonly lastError: Signal<UpdateError | null> = this.error.asReadonly();
+  private fetchedOnce: boolean = false;
+  private legacyCleared: boolean = false;
+  private inFlight: Promise<boolean> | null = null;
 
-  async check(): Promise<void> {
-    const cached: CachedCheck | null = this.readCache();
-    if (cached && Date.now() - cached.at < UPDATE_CHECK_INTERVAL_MS) {
-      this.state.set(cached.info);
-      this.checkAt.set(cached.at);
-      return;
+  async check(force: boolean = false): Promise<boolean> {
+    if (!force && this.isDevMode()) return false;
+
+    this.clearLegacyCache();
+    if (this.inFlight) return this.inFlight;
+    if (this.fetchedOnce && !force) return this.error() === null;
+
+    const run: Promise<boolean> = this.fetchLatest();
+    this.inFlight = run;
+    try {
+      return await run;
+    } finally {
+      this.inFlight = null;
     }
+  }
 
-    let info: UpdateInfo | null;
+  private async fetchLatest(): Promise<boolean> {
+    this.fetchedOnce = true;
+    const controller: AbortController = new AbortController();
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       const response: Response = await fetch(LATEST_RELEASE_URL, {
         headers: { Accept: 'application/vnd.github+json' },
+        signal: controller.signal,
       });
       if (!response.ok) {
-        this.state.set(null);
-        return;
+        const code: UpdateErrorCode = response.status === 403 || response.status === 429 ? 'ratelimit' : 'http';
+        this.error.set({ at: Date.now(), code, status: response.status });
+        return false;
       }
       const payload: unknown = await response.json();
-      info = this.toInfo(payload);
-    } catch {
-      this.state.set(null);
-      return;
+      this.state.set(this.toInfo(payload));
+      this.checkAt.set(Date.now());
+      this.error.set(null);
+      return true;
+    } catch (cause: unknown) {
+      const code: UpdateErrorCode = this.isAbort(cause) ? 'timeout' : 'network';
+      this.error.set({ at: Date.now(), code });
+      return false;
+    } finally {
+      clearTimeout(timer);
     }
+  }
 
-    this.state.set(info);
-    const now: number = Date.now();
-    this.checkAt.set(now);
-    this.writeCache({ at: now, info });
+  private isAbort(cause: unknown): boolean {
+    if (typeof cause !== 'object' || cause === null || !('name' in cause)) return false;
+    return cause.name === 'AbortError';
+  }
+
+  protected isDevMode(): boolean {
+    return isDevMode();
+  }
+
+  private clearLegacyCache(): void {
+    if (this.legacyCleared) return;
+    this.legacyCleared = true;
+    try {
+      localStorage.removeItem(LEGACY_CACHE_KEY);
+    } catch {
+      /* storage indisponibil */
+    }
   }
 
   private toInfo(payload: unknown): UpdateInfo | null {
@@ -55,36 +99,5 @@ export class UpdateService {
     if (typeof tag !== 'string' || typeof url !== 'string') return null;
     const version: string = tag.replace(/^v/i, '').trim();
     return isNewerVersion(version, APP_VERSION) ? { version, url } : null;
-  }
-
-  private readCache(): CachedCheck | null {
-    try {
-      const raw: string | null = localStorage.getItem(UPDATE_CACHE_KEY);
-      if (!raw) return null;
-      const parsed: unknown = JSON.parse(raw);
-      if (typeof parsed !== 'object' || parsed === null) return null;
-      const record: Record<string, unknown> = parsed as Record<string, unknown>;
-      const at: unknown = record['at'];
-      const info: unknown = record['info'];
-      if (typeof at !== 'number' || !Number.isFinite(at)) return null;
-      if (info !== null && !this.isUpdateInfo(info)) return null;
-      return { at, info };
-    } catch {
-      return null;
-    }
-  }
-
-  private isUpdateInfo(value: unknown): value is UpdateInfo {
-    if (typeof value !== 'object' || value === null) return false;
-    const record: Record<string, unknown> = value as Record<string, unknown>;
-    return typeof record['version'] === 'string' && typeof record['url'] === 'string';
-  }
-
-  private writeCache(value: CachedCheck): void {
-    try {
-      localStorage.setItem(UPDATE_CACHE_KEY, JSON.stringify(value));
-    } catch {
-      /* cache indisponibil; verificarea următoare reface fetch-ul */
-    }
   }
 }

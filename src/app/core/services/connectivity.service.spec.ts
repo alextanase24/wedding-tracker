@@ -44,6 +44,13 @@ describe('ConnectivityService', () => {
     expect(service.isOnline()).toBe(true);
   });
 
+  it('sondează fișierul static din CDN, nu API-ul GitHub', () => {
+    expect(CONNECTIVITY_PROBE_URL).toBe(
+      'https://raw.githubusercontent.com/alextanase24/wedding-tracker/main/package.json',
+    );
+    expect(CONNECTIVITY_PROBE_URL).not.toContain('api.github.com');
+  });
+
   it('un răspuns HTTP, oricât de eronat, înseamnă online', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 } as Response));
     const service: ConnectivityService = TestBed.inject(ConnectivityService);
@@ -51,7 +58,7 @@ describe('ConnectivityService', () => {
     expect(service.isOnline()).toBe(true);
     expect(fetch).toHaveBeenCalledWith(
       CONNECTIVITY_PROBE_URL,
-      expect.objectContaining({ method: 'GET' }),
+      expect.objectContaining({ method: 'GET', cache: 'no-store' }),
     );
   });
 

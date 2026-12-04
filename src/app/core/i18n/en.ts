@@ -673,6 +673,16 @@ export const EN = {
       updateCheck: 'Last update check',
       updateAvailable: 'Available version',
       upToDate: 'You are up to date',
+      updateNow: 'Check now',
+      updateChecking: 'Checking…',
+      updateCheckedOk: 'Updates checked.',
+      updateCheckedFail: 'Update check failed.',
+      updateError: {
+        timeout: 'Update check timed out',
+        network: 'Network unavailable or CORS',
+        http: 'HTTP {status}',
+        ratelimit: 'GitHub rate limit reached',
+      },
       testOk: 'Connection works.',
       testFailed: 'Connection failed.',
       reason: {

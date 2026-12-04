@@ -8,7 +8,7 @@ import { Dict } from '../../core/i18n/dict';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ConnectivityError, ConnectivityService } from '../../core/services/connectivity.service';
 import { ToastService } from '../../core/services/toast.service';
-import { UpdateService } from '../../core/services/update.service';
+import { UpdateError, UpdateService } from '../../core/services/update.service';
 
 /** Sub-pagina de conexiune: stare, motiv de eșec, versiuni și test manual. */
 @Component({
@@ -79,12 +79,26 @@ import { UpdateService } from '../../core/services/update.service';
             <span class="wt-field__label">{{ ro.settings.connection.updateCheck }}</span>
             <span class="wt-field__value">{{ stamp(updates.lastCheckAt()) }}</span>
           </div>
+          @if (updateErrorLabel(); as reason) {
+            <p class="wt-field__hint">{{ reason }}</p>
+          }
         </div>
         <div class="wt-field">
           <div class="wt-field__head">
             <span class="wt-field__label">{{ ro.settings.connection.updateAvailable }}</span>
             <span class="wt-field__value">{{ updateLabel() }}</span>
           </div>
+        </div>
+        <div class="wt-settings__actions">
+          <button
+            type="button"
+            class="wt-button wt-button--primary"
+            [disabled]="checking()"
+            (click)="runUpdateCheck()"
+          >
+            <i class="pi pi-refresh" [class.pi-spin]="checking()" aria-hidden="true"></i>
+            {{ checking() ? ro.settings.connection.updateChecking : ro.settings.connection.updateNow }}
+          </button>
         </div>
       </div>
     </section>
@@ -99,6 +113,7 @@ export class SettingsConnection {
   protected readonly updates: UpdateService = inject(UpdateService);
   protected readonly APP_VERSION: string = APP_VERSION;
   protected readonly testing = signal<boolean>(false);
+  protected readonly checking = signal<boolean>(false);
 
   protected get ro(): Dict {
     return this.i18n.dict();
@@ -124,6 +139,23 @@ export class SettingsConnection {
     this.updates.available()?.version ?? this.ro.settings.connection.upToDate,
   );
 
+  protected readonly updateErrorLabel = computed<string>(() => {
+    const error: UpdateError | null = this.updates.lastError();
+    if (error === null) return '';
+    const texts: Dict['settings']['connection']['updateError'] =
+      this.ro.settings.connection.updateError;
+    switch (error.code) {
+      case 'timeout':
+        return texts.timeout;
+      case 'network':
+        return texts.network;
+      case 'ratelimit':
+        return texts.ratelimit;
+      case 'http':
+        return texts.http.replace('{status}', String(error.status ?? ''));
+    }
+  });
+
   /** Testează conexiunea acum și raportează rezultatul printr-o notificare. */
   protected async runTest(): Promise<void> {
     if (this.testing()) return;
@@ -138,6 +170,23 @@ export class SettingsConnection {
       }
     } finally {
       this.testing.set(false);
+    }
+  }
+
+  /** Verifică actualizările forțat și raportează rezultatul printr-o notificare. */
+  protected async runUpdateCheck(): Promise<void> {
+    if (this.checking()) return;
+    this.checking.set(true);
+    const dict: Dict = this.ro;
+    try {
+      const ok: boolean = await this.updates.check(true);
+      if (ok) {
+        this.toast.success(dict.settings.connection.updateCheckedOk);
+      } else {
+        this.toast.error(dict.settings.connection.updateCheckedFail);
+      }
+    } finally {
+      this.checking.set(false);
     }
   }
 

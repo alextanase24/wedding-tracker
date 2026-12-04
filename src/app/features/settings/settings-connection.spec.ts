@@ -28,9 +28,16 @@ interface ConnectivityStub {
   testNow: ReturnType<typeof vi.fn>;
 }
 
+interface UpdateStub {
+  lastCheckAt: ReturnType<typeof vi.fn>;
+  lastError: ReturnType<typeof vi.fn>;
+  available: ReturnType<typeof vi.fn>;
+  check: ReturnType<typeof vi.fn>;
+}
+
 describe('SettingsConnection', () => {
   let connectivity: ConnectivityStub;
-  let updates: { lastCheckAt: ReturnType<typeof vi.fn>; available: ReturnType<typeof vi.fn> };
+  let updates: UpdateStub;
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -41,7 +48,12 @@ describe('SettingsConnection', () => {
       lastError: vi.fn().mockReturnValue(null),
       testNow: vi.fn().mockResolvedValue(true),
     };
-    updates = { lastCheckAt: vi.fn().mockReturnValue(null), available: vi.fn().mockReturnValue(null) };
+    updates = {
+      lastCheckAt: vi.fn().mockReturnValue(null),
+      lastError: vi.fn().mockReturnValue(null),
+      available: vi.fn().mockReturnValue(null),
+      check: vi.fn().mockResolvedValue(true),
+    };
     toast = { success: vi.fn(), error: vi.fn() };
 
     TestBed.configureTestingModule({
@@ -141,5 +153,35 @@ describe('SettingsConnection', () => {
 
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('afișează motivul limitei GitHub la verificarea de actualizări', () => {
+    updates.lastError.mockReturnValue({ at: 1, code: 'ratelimit', status: 403 });
+
+    const fixture = render();
+
+    expect(fixture.nativeElement.textContent).toContain('Limită GitHub atinsă');
+  });
+
+  it('afișează motivul HTTP 403 la verificarea de actualizări', () => {
+    updates.lastError.mockReturnValue({ at: 1, code: 'http', status: 403 });
+
+    const fixture = render();
+
+    expect(fixture.nativeElement.textContent).toContain('HTTP 403');
+  });
+
+  it('apelează check(true) la butonul „Verifică acum” și afișează toast de succes', async () => {
+    const fixture = render();
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.wt-settings__actions button'),
+    );
+    const button: HTMLButtonElement = buttons[buttons.length - 1];
+    button.click();
+    await fixture.whenStable();
+
+    expect(updates.check).toHaveBeenCalledWith(true);
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

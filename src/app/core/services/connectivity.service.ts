@@ -1,7 +1,8 @@
 import { Injectable, Signal, signal } from '@angular/core';
 
 /** Endpoint GitHub folosit ca sondă de conectivitate. */
-export const CONNECTIVITY_PROBE_URL: string = 'https://api.github.com/rate_limit';
+export const CONNECTIVITY_PROBE_URL: string =
+  'https://raw.githubusercontent.com/alextanase24/wedding-tracker/main/package.json';
 
 /** Intervalul minim între sonde (30s). */
 export const CONNECTIVITY_THROTTLE_MS: number = 30_000;
