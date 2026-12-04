@@ -36,6 +36,7 @@ import { ShortcutCheatsheet } from './shared/ui/shortcut-cheatsheet/shortcut-che
 import { ConfirmDialog } from './shared/ui/confirm-dialog/confirm-dialog';
 import { UnsavedChangesDialog } from './shared/ui/unsaved-changes/unsaved-changes-dialog';
 import { EventBanner } from './shared/ui/event-banner/event-banner';
+import { ConnectivityBanner } from './shared/ui/connectivity-banner/connectivity-banner';
 import { Welcome } from './features/welcome/welcome';
 import { Dict } from './core/i18n/dict';
 import { I18nService } from './core/i18n/i18n.service';
@@ -57,6 +58,7 @@ import { DialogService } from './shared/dialog/dialog.service';
     ConfirmDialog,
     UnsavedChangesDialog,
     EventBanner,
+    ConnectivityBanner,
     Welcome,
     TooltipModule,
   ],
@@ -164,6 +166,8 @@ import { DialogService } from './shared/dialog/dialog.service';
             </button>
           </div>
         </header>
+
+        <wt-connectivity-banner />
 
         <main class="wt-content" id="content">
           @if (showWelcome()) {

@@ -162,4 +162,70 @@ describe('ConnectivityService', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(service.isOnline()).toBe(false);
   });
+
+  it('setează lastSuccessAt și golește lastError la succes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okResponse()));
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await expect(service.testNow()).resolves.toBe(true);
+    expect(service.isOnline()).toBe(true);
+    expect(service.lastCheckAt()).toBeTypeOf('number');
+    expect(service.lastSuccessAt()).toBeTypeOf('number');
+    expect(service.lastError()).toBeNull();
+  });
+
+  it('marchează timeout când fetch-ul este abortat', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('Aborted', 'AbortError')),
+    );
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await service.testNow();
+    expect(service.isOnline()).toBe(false);
+    expect(service.lastError()).toEqual({ at: expect.any(Number), code: 'timeout' });
+  });
+
+  it('marchează HTTP cu statusul primit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 } as Response));
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await expect(service.testNow()).resolves.toBe(false);
+    expect(service.isOnline()).toBe(true);
+    expect(service.lastSuccessAt()).toBeNull();
+    expect(service.lastError()).toEqual({ at: expect.any(Number), code: 'http', status: 403 });
+  });
+
+  it('marchează network pe TypeError', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await service.testNow();
+    expect(service.lastError()?.code).toBe('network');
+  });
+
+  it('testNow ocolește throttle-ul', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await service.testNow();
+    await service.testNow();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignoră rezultatul unei probe depășite de una mai nouă', async () => {
+    let rejectSlow: ((reason: unknown) => void) | undefined;
+    const slow: Promise<Response> = new Promise<Response>((_resolve, reject) => {
+      rejectSlow = reject;
+    });
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(() => slow)
+      .mockResolvedValueOnce(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    const stale: Promise<boolean> = service.testNow();
+    const fresh: Promise<boolean> = service.testNow();
+    await expect(fresh).resolves.toBe(true);
+    rejectSlow?.(new TypeError('Failed to fetch'));
+    await expect(stale).resolves.toBe(false);
+    expect(service.isOnline()).toBe(true);
+    expect(service.lastError()).toBeNull();
+  });
 });

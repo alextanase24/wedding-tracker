@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.wt-conn-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, var(--p-content-border-color));
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 10%, var(--p-content-background));
+  color: var(--p-text-color);
+}
+
+.wt-conn-banner__icon {
+  flex: none;
+  font-size: 1rem;
+  color: var(--p-red-600, #dc2626);
+}
+
+.wt-conn-banner__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.wt-conn-banner__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.wt-conn-banner__reason {
+  font-size: 0.78rem;
+  color: var(--p-text-muted-color);
+}
+
+.wt-conn-banner__retry {
+  flex: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 60%, var(--p-content-border-color));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 16%, var(--p-content-background));
+  color: var(--p-text-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wt-conn-banner__retry:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 26%, var(--p-content-background));
+}
+
+.wt-conn-banner__retry:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.wt-conn-banner__retry:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

@@ -105,4 +105,63 @@ describe('UpdateService', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(service.available()?.version).toBe('9.9.9');
   });
+
+  it('expune ora verificării după un fetch reușit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        okResponse({
+          tag_name: 'v99.0.0',
+          html_url: 'https://github.com/o/r/releases/tag/v99.0.0',
+        }),
+      ),
+    );
+    const service: UpdateService = TestBed.inject(UpdateService);
+    await service.check();
+    expect(service.available()?.version).toBe('99.0.0');
+    expect(service.lastCheckAt()).toBeTypeOf('number');
+  });
+
+  it('folosește aceeași oră pentru semnal și cache', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        okResponse({
+          tag_name: 'v99.0.0',
+          html_url: 'https://github.com/o/r/releases/tag/v99.0.0',
+        }),
+      ),
+    );
+    const service: UpdateService = TestBed.inject(UpdateService);
+    await service.check();
+    const raw: string | null = localStorage.getItem(UPDATE_CACHE_KEY);
+    expect(raw).not.toBeNull();
+    const cached: { at: number } = JSON.parse(raw as string) as { at: number };
+    expect(cached.at).toBe(service.lastCheckAt());
+  });
+
+  it('expune ora din cache fără să refacă fetch-ul', async () => {
+    const cachedAt: number = Date.now() - 1000;
+    localStorage.setItem(UPDATE_CACHE_KEY, JSON.stringify({ at: cachedAt, info: null }));
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const service: UpdateService = TestBed.inject(UpdateService);
+    await service.check();
+    expect(service.lastCheckAt()).toBe(cachedAt);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('lasă ora neschimbată când fetch-ul eșuează', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    const service: UpdateService = TestBed.inject(UpdateService);
+    await service.check();
+    expect(service.lastCheckAt()).toBeNull();
+  });
+
+  it('lasă ora neschimbată pe răspuns non-ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 } as Response));
+    const service: UpdateService = TestBed.inject(UpdateService);
+    await service.check();
+    expect(service.lastCheckAt()).toBeNull();
+  });
 });

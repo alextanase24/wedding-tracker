@@ -70,6 +70,12 @@ export const routes: Routes = [
           ),
         data: { titleKey: 'settings.nomenclature.title' },
       },
+      {
+        path: 'connection',
+        loadComponent: () =>
+          import('./features/settings/settings-connection').then((m) => m.SettingsConnection),
+        data: { titleKey: 'settings.connection.title' },
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

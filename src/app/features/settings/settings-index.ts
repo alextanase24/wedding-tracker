@@ -78,6 +78,12 @@ export class SettingsIndex {
         title: dict.settings.nomenclature.title,
         description: dict.settings.nomenclature.description,
       },
+      {
+        path: '/settings/connection',
+        icon: 'pi pi-wifi',
+        title: dict.settings.connection.title,
+        description: dict.settings.connection.description,
+      },
     ];
   });
 }

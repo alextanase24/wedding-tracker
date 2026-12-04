@@ -14,11 +14,14 @@ interface CachedCheck {
 export class UpdateService {
   private readonly state = signal<UpdateInfo | null>(null);
   readonly available: Signal<UpdateInfo | null> = this.state.asReadonly();
+  private readonly checkAt = signal<number | null>(null);
+  readonly lastCheckAt: Signal<number | null> = this.checkAt.asReadonly();
 
   async check(): Promise<void> {
     const cached: CachedCheck | null = this.readCache();
     if (cached && Date.now() - cached.at < UPDATE_CHECK_INTERVAL_MS) {
       this.state.set(cached.info);
+      this.checkAt.set(cached.at);
       return;
     }
 
@@ -39,7 +42,9 @@ export class UpdateService {
     }
 
     this.state.set(info);
-    this.writeCache({ at: Date.now(), info });
+    const now: number = Date.now();
+    this.checkAt.set(now);
+    this.writeCache({ at: now, info });
   }
 
   private toInfo(payload: unknown): UpdateInfo | null {

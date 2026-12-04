@@ -659,6 +659,28 @@ export const EN = {
       saveFailed: 'Appearance preferences could not be saved. Try again.',
       colorSaveFailed: 'The color was not saved. It may already exist or the list is full.',
     },
+    connection: {
+      title: 'Connection',
+      description: 'Connection status, versions and a manual network test.',
+      statusLabel: 'Status',
+      lastCheck: 'Last check',
+      lastSuccess: 'Last successful check',
+      lastError: 'Last error',
+      testButton: 'Test now',
+      testing: 'Testing…',
+      appVersion: 'App version',
+      buildDate: 'Build date',
+      updateCheck: 'Last update check',
+      updateAvailable: 'Available version',
+      upToDate: 'You are up to date',
+      testOk: 'Connection works.',
+      testFailed: 'Connection failed.',
+      reason: {
+        timeout: 'Timeout (5s)',
+        network: 'Network unavailable or CORS',
+        http: 'HTTP {status}',
+      },
+    },
     nomenclature: {
       title: 'Nomenclatures',
       description: 'Controlled values used in forms, filters and reports.',
@@ -721,6 +743,15 @@ export const EN = {
   connectivity: {
     online: 'Online',
     offline: 'Offline',
+    banner: {
+      title: 'Connection failed',
+      retry: 'Retry',
+      reason: {
+        timeout: 'Timeout (5s)',
+        network: 'Network unavailable or CORS',
+        http: 'HTTP {status}',
+      },
+    },
   },
   menu: {
     deletedToast: 'The menu item was deleted.',

@@ -658,6 +658,28 @@ export const RO = {
       saveFailed: 'Preferințele de aspect nu au putut fi salvate. Încearcă din nou.',
       colorSaveFailed: 'Culoarea nu a fost salvată. Poate exista deja sau lista este plină.',
     },
+    connection: {
+      title: 'Conexiune',
+      description: 'Starea conexiunii, versiunile și testul manual al rețelei.',
+      statusLabel: 'Stare',
+      lastCheck: 'Ultima verificare',
+      lastSuccess: 'Ultima verificare reușită',
+      lastError: 'Ultima eroare',
+      testButton: 'Testează acum',
+      testing: 'Se testează…',
+      appVersion: 'Versiunea aplicației',
+      buildDate: 'Data build-ului',
+      updateCheck: 'Ultima verificare actualizări',
+      updateAvailable: 'Versiune disponibilă',
+      upToDate: 'Ești la zi',
+      testOk: 'Conexiunea funcționează.',
+      testFailed: 'Conexiunea a eșuat.',
+      reason: {
+        timeout: 'Timeout (5s)',
+        network: 'Rețea indisponibilă sau CORS',
+        http: 'HTTP {status}',
+      },
+    },
     nomenclature: {
       title: 'Nomenclatoare',
       description: 'Valorile controlate folosite în formulare, filtre și rapoarte.',
@@ -720,6 +742,15 @@ export const RO = {
   connectivity: {
     online: 'Conectat',
     offline: 'Fără conexiune',
+    banner: {
+      title: 'Conexiunea a eșuat',
+      retry: 'Reîncearcă',
+      reason: {
+        timeout: 'Timeout (5s)',
+        network: 'Rețea indisponibilă sau CORS',
+        http: 'HTTP {status}',
+      },
+    },
   },
   menu: {
     deletedToast: 'Elementul din meniu a fost șters.',

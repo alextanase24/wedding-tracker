@@ -10,7 +10,7 @@ describe('SettingsIndex', () => {
     });
   });
 
-  it('randează cele cinci sub-pagini ca legături navigabile', () => {
+  it('randează cele șase sub-pagini ca legături navigabile', () => {
     const fixture = TestBed.createComponent(SettingsIndex);
     fixture.detectChanges();
 
@@ -23,6 +23,7 @@ describe('SettingsIndex', () => {
       '/settings/language',
       '/settings/date',
       '/settings/nomenclatures',
+      '/settings/connection',
     ]);
     expect(cards.map((card) => card.textContent ?? '')).toEqual([
       expect.stringContaining('General'),
@@ -30,6 +31,7 @@ describe('SettingsIndex', () => {
       expect.stringContaining('Limbă'),
       expect.stringContaining('Date'),
       expect.stringContaining('Nomenclatoare'),
+      expect.stringContaining('Conexiune'),
     ]);
   });
 
