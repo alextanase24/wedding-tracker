@@ -78,14 +78,25 @@ Un indicator discret în subsol arată starea conexiunii: verde când există re
 
 ## Dimensiuni
 
-Valori aproximative, măsurate pe build-urile Windows existente:
+Valori aproximative; RAM măsurat pe macOS (Apple Silicon) și pe Windows, restul pe build-urile Windows existente:
 
 - **Instalator:** ~5 MB (MSI) / ~3,7 MB (NSIS).
 - **Aplicație instalată:** ~13–15 MB.
 - **Spațiu ocupat de codul sursă:** ~29 MB, fără dependențe și artefacte de build.
+
 ### Consum RAM
 
-Măsurat pe Windows, cu aplicația deschisă pe Dashboard:
+macOS (Apple Silicon), build release:
+
+| Componentă | RAM (phys footprint) |
+|---|---|
+| Backend (proces Rust) | ~27 MB |
+| Frontend (proces WebKit) | ~71 MB |
+| **Total** | **~98 MB** |
+
+Măsurat 2026-12-05 pe aplicația inactivă; vârf de ~135 MB pe procesul de interfață. În dezvoltare (`tauri dev`, build debug): ~39 MB backend + ~70 MB frontend = ~109 MB, iar `ng serve` adaugă ~1,2–1,4 GB per instanță (unealtă de dezvoltare, nu face parte din runtime).
+
+Windows, cu aplicația deschisă pe Dashboard:
 
 | Componentă | RAM (privat) |
 |---|---|
@@ -94,8 +105,6 @@ Măsurat pe Windows, cu aplicația deschisă pe Dashboard:
 | **Total** | **~231 MB** |
 
 Procesul Rust consumă puțin; majoritatea memoriei este folosită de motorul WebView2 (Chromium) care randează interfața, iar valoarea variază cu conținutul afișat.
-
-macOS: de măsurat, se va adăuga ulterior.
 
 ## Direcții viitoare
 
