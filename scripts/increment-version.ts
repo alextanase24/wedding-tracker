@@ -28,12 +28,6 @@ export interface Plan {
   after: string;
 }
 
-const BACKEND_FILES = [
-  'src-tauri/Cargo.toml',
-  'src-tauri/tauri.conf.json',
-  'src-tauri/Cargo.lock',
-] as const;
-
 const NEWLINE = /\r\n|\n|\r/;
 
 /** Calculează următoarea versiune semantică. */
@@ -182,25 +176,6 @@ function planCargoToml(root: string, version: string): Plan {
   return { path, before: text, after: next.join(eol) };
 }
 
-function planTauriConf(root: string, version: string): Plan {
-  const path = 'src-tauri/tauri.conf.json';
-  const text = read(root, path);
-  const conf = asObject(parseJson(text, path), path);
-  semver(conf.version, `${path}:${lineOfKey(text, /^\s*"version"\s*:/)}`);
-  const { eol, lines } = linesOf(text);
-  const idx = lines.findIndex((l) => /^\s*"version"\s*:/.test(l));
-  if (idx < 0) {
-    throw new Error(`${path}:1 cheia "version" lipsă`);
-  }
-  const next = replaceLine(
-    lines,
-    idx,
-    /"version"\s*:\s*"(?:[^"\\]|\\.)*"/,
-    `"version": ${quoted(version)}`,
-  );
-  return { path, before: text, after: next.join(eol) };
-}
-
 function planCargoLock(root: string, version: string): Plan {
   const path = 'src-tauri/Cargo.lock';
   const text = read(root, path);
@@ -239,7 +214,6 @@ export function applyVersion(root: string, scope: Scope, versions: VersionPair):
   }
   if (scope === 'backend' || scope === 'all') {
     plans.push(planCargoToml(root, versions.backend));
-    plans.push(planTauriConf(root, versions.backend));
     plans.push(planCargoLock(root, versions.backend));
   }
   for (const plan of plans) {

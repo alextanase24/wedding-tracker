@@ -11,6 +11,7 @@ interface GhResult {
 }
 
 const BUNDLE_DIR = 'src-tauri/target/release/bundle';
+const TAURI_CONF = 'src-tauri/tauri.conf.json';
 const EXCLUDED = /\.(blockmap|sig)$/i;
 
 type Platform = 'windows' | 'macos' | 'linux';
@@ -87,15 +88,44 @@ function parsePlatform(args: string[]): Platform | null {
   return platform ?? defaultPlatform();
 }
 
-function versionOf(root: string): string {
-  const text = readFileSync(join(root, 'package.json'), 'utf8');
-  const pkg: unknown = JSON.parse(text);
-  if (typeof pkg !== 'object' || pkg === null || Array.isArray(pkg)) {
-    throw new Error('package.json:1 structură invalidă');
+function versionField(text: string, file: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`${file}:1 JSON invalid`);
   }
-  const version = (pkg as Record<string, unknown>)['version'];
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error(`${file}:1 structură invalidă`);
+  }
+  const version = (parsed as Record<string, unknown>)['version'];
+  if (typeof version !== 'string' || version === '') {
+    throw new Error(`${file} cheia "version" lipsă sau invalidă`);
+  }
+  return version;
+}
+
+function versionOf(root: string): string {
+  const version = versionField(readFileSync(join(root, 'package.json'), 'utf8'), 'package.json');
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error('package.json cheia "version" lipsă sau invalidă');
+  }
+  return version;
+}
+
+/** Versiunea efectivă din tauri.conf.json, urmărind o referință către un fișier JSON. */
+function tauriVersionOf(root: string): string {
+  const declared = versionField(readFileSync(join(root, TAURI_CONF), 'utf8'), TAURI_CONF);
+  if (!declared.endsWith('.json')) {
+    if (!/^\d+\.\d+\.\d+$/.test(declared)) {
+      throw new Error(`${TAURI_CONF} cheia "version" lipsă sau invalidă`);
+    }
+    return declared;
+  }
+  const ref = resolve(root, 'src-tauri', declared);
+  const version = versionField(readFileSync(ref, 'utf8'), declared);
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error(`${declared} cheia "version" lipsă sau invalidă`);
   }
   return version;
 }
@@ -185,6 +215,20 @@ export function run(args: string[], root: string): number {
     return 1;
   }
   const tag = `v${version}`;
+
+  let tauriVersion: string;
+  try {
+    tauriVersion = tauriVersionOf(root);
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
+  if (tauriVersion !== version) {
+    process.stderr.write(
+      `Versiunea din tauri.conf.json (${tauriVersion}) nu coincide cu package.json (${version}). Folosește "version": "../package.json" în tauri.conf.json.\n`,
+    );
+    return 1;
+  }
 
   const ghStatus = checkGh(root);
   if (ghStatus !== 0) {

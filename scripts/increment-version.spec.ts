@@ -11,7 +11,9 @@ const FILES = [
   'src-tauri/Cargo.lock',
 ];
 const FRONTEND = ['package.json'];
-const BACKEND = ['src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json', 'src-tauri/Cargo.lock'];
+const BACKEND = ['src-tauri/Cargo.toml', 'src-tauri/Cargo.lock'];
+const ALL = [...FRONTEND, ...BACKEND];
+const TAURI_VERSION = '../package.json';
 const LEVELS = ['major', 'minor', 'patch'] as const;
 const SCOPES = ['frontend', 'backend', 'all'] as const;
 
@@ -44,7 +46,7 @@ function fixture(frontend = '1.2.3', backend = '1.2.3'): Files {
     'src-tauri/tauri.conf.json': [
       '{',
       '  "productName": "app",',
-      `  "version": "${backend}",`,
+      `  "version": "${TAURI_VERSION}",`,
       '  "identifier": "com.app.dev"',
       '}',
       '',
@@ -107,7 +109,7 @@ function versionOf(dir: string): string {
   return (JSON.parse(read(dir, 'package.json')) as { version: string }).version;
 }
 
-function backendOf(dir: string): string {
+function tauriVersionOf(dir: string): string {
   return (JSON.parse(read(dir, 'src-tauri/tauri.conf.json')) as { version: string }).version;
 }
 
@@ -127,7 +129,6 @@ function expectFrontend(dir: string, version: string): void {
 
 function expectBackend(dir: string, version: string): void {
   expect(cargoOf(dir)).toBe(version);
-  expect(backendOf(dir)).toBe(version);
   expect(lockOf(dir)).toBe(version);
 }
 
@@ -169,7 +170,7 @@ describe('run pe scope × nivel', () => {
         const target = make();
         try {
           const feFrom = versionOf(target.dir);
-          const beFrom = backendOf(target.dir);
+          const beFrom = cargoOf(target.dir);
           expect(run([scope, level], target.dir)).toBe(0);
           if (scope === 'frontend' || scope === 'all') {
             expectFrontend(target.dir, bump(feFrom, level).to);
@@ -177,7 +178,7 @@ describe('run pe scope × nivel', () => {
           if (scope === 'backend' || scope === 'all') {
             expectBackend(target.dir, bump(beFrom, level).to);
           }
-          const written = scope === 'all' ? [...FILES] : scope === 'frontend' ? FRONTEND : BACKEND;
+          const written = scope === 'all' ? ALL : scope === 'frontend' ? FRONTEND : BACKEND;
           untouched(target, written);
         } finally {
           cleanup(target);
@@ -286,13 +287,15 @@ describe('argumente invalide', () => {
 });
 
 describe('erori de formă', () => {
-  it('all cu tauri.conf.json invalid -> 1, fără scrieri parțiale', () => {
+  it('all nu modifică tauri.conf.json, care indică package.json', () => {
     const target = make();
     try {
-      write(target.dir, 'src-tauri/tauri.conf.json', '{ "version": ');
-      target.original.set('src-tauri/tauri.conf.json', '{ "version": ');
-      expect(run(['all', 'patch'], target.dir)).toBe(1);
-      unchanged(target);
+      expect(tauriVersionOf(target.dir)).toBe(TAURI_VERSION);
+      expect(run(['all', 'patch'], target.dir)).toBe(0);
+      expect(tauriVersionOf(target.dir)).toBe(TAURI_VERSION);
+      expect(read(target.dir, 'src-tauri/tauri.conf.json')).toBe(
+        target.original.get('src-tauri/tauri.conf.json'),
+      );
     } finally {
       cleanup(target);
     }
