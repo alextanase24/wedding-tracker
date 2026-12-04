@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   CONNECTIVITY_PROBE_URL,
+  CONNECTIVITY_RETRY_MS,
   CONNECTIVITY_THROTTLE_MS,
   CONNECTIVITY_TIMEOUT_MS,
   ConnectivityService,
@@ -48,7 +49,10 @@ describe('ConnectivityService', () => {
     const service: ConnectivityService = TestBed.inject(ConnectivityService);
     await service.probe(true);
     expect(service.isOnline()).toBe(true);
-    expect(fetch).toHaveBeenCalledWith(CONNECTIVITY_PROBE_URL, expect.anything());
+    expect(fetch).toHaveBeenCalledWith(
+      CONNECTIVITY_PROBE_URL,
+      expect.objectContaining({ method: 'GET' }),
+    );
   });
 
   it('o respingere a fetch-ului înseamnă offline', async () => {
@@ -86,5 +90,76 @@ describe('ConnectivityService', () => {
     await expect(pending).resolves.toBeUndefined();
     expect(service.isOnline()).toBe(false);
     expect(CONNECTIVITY_THROTTLE_MS).toBe(30_000);
+  });
+
+  it('un eșec programează o reîncercare după prima întârziere', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(service.isOnline()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(CONNECTIVITY_RETRY_MS[0] - 1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('o reîncercare reușită readuce starea pe online', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(service.isOnline()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(CONNECTIVITY_RETRY_MS[0]);
+    expect(service.isOnline()).toBe(true);
+  });
+
+  it('un succes resetează backoff-ul', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(CONNECTIVITY_RETRY_MS[0]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(CONNECTIVITY_RETRY_MS[1]);
+    expect(service.isOnline()).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    fetchMock.mockRejectedValue(new Error('offline'));
+    await service.probe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+
+    await vi.advanceTimersByTimeAsync(CONNECTIVITY_RETRY_MS[0] - 1);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it('nu sondează când navigator.onLine este false', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetchMock = vi.fn().mockResolvedValue(okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const service: ConnectivityService = TestBed.inject(ConnectivityService);
+    await service.probe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(service.isOnline()).toBe(false);
   });
 });

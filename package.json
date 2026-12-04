@@ -1,6 +1,6 @@
 {
   "name": "wedding-tracker",
-  "version": "0.8.0",
+  "version": "0.8.2",
   "scripts": {
     "ng": "ng",
     "start": "bun run gen:build-info && ng serve --port 1420",

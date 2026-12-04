@@ -187,8 +187,11 @@ import { DialogService } from './shared/dialog/dialog.service';
           <span
             class="wt-connectivity"
             [class.is-offline]="!connectivity.isOnline()"
-            [attr.title]="connectivity.isOnline() ? ro.connectivity.online : ro.connectivity.offline"
+            tabindex="0"
             [attr.aria-label]="connectivity.isOnline() ? ro.connectivity.online : ro.connectivity.offline"
+            [pTooltip]="connectivity.isOnline() ? ro.connectivity.online : ro.connectivity.offline"
+            tooltipPosition="top"
+            tooltipEvent="both"
             role="status"
             aria-live="polite"
           >
