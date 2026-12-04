@@ -22,8 +22,31 @@
 - Counts and aggregates shown to the user include only rows with `deleted_at IS NULL`.
 
 ## Versionare (obligatoriu)
-- După orice modificare, crește versiunea DOAR la sub-proiectul atins: schimbare Angular ⇒ `package.json` (patch); schimbare Rust ⇒ `src-tauri/Cargo.toml` + `src-tauri/tauri.conf.json` (patch, sincronizate).
-- Niciodată nu crește versiunea unui sub-proiect neatins.
-- Feature mare / schimbare importantă ⇒ minor (ex. 0.1.6 → 0.2.0).
-- Major (1.0.0 etc.) se decide EXCLUSIV de utilizator; agentul nu ridică niciodată major din proprie inițiativă.
-- Versiunea se crește o singură dată per modificare, în același commit cu schimbarea.
+- Sursa unică de adevăr pentru versiunea produsului este `package.json`. `src-tauri/tauri.conf.json` are `"version": "../package.json"` și nu se editează manual.
+- `src-tauri/Cargo.toml` are versiune independentă; se incrementează doar când se modifică Rust și nu trebuie să coincidă cu versiunea produsului.
+- Crește versiunea o singură dată per modificare, în același commit, doar la partea atinsă:
+  - `bun run increment-version frontend [patch|minor|major]` → `package.json`;
+  - `bun run increment-version backend [patch|minor|major]` → `src-tauri/Cargo.toml` + `src-tauri/Cargo.lock`;
+  - `bun run increment-version all ...` → ambele.
+- `increment-version` nu atinge `tauri.conf.json`.
+- Feature mare / schimbare importantă ⇒ minor; restul ⇒ patch.
+- Major (1.0.0 etc.) se decide EXCLUSIV de utilizator.
+
+## Release (obligatoriu)
+- Build local: `bun run installer` (Windows → MSI/NSIS, macOS → DMG).
+- Publicare: `bun run release:windows`, `bun run release:macos` sau `bun run release` (auto-detectează platforma). Necesită `gh` instalat și autentificat (`gh auth login`).
+- Scriptul urcă doar artefactele versiunii curente (`*_<version>_*`), creează release-ul `v<version>` sau încarcă `--clobber` pe cel existent.
+- Niciodată `gh release create` cu wildcard (`*.msi`, `*-setup.exe`): urcă și build-urile vechi din `bundle/`.
+- Release-ul trebuie publicat, nu draft/prerelease, altfel `releases/latest` nu îl returnează.
+
+## Confidențialitate și publicare repo (obligatoriu)
+- Fără date personale în fișiere track-uite, teste, docs sau release notes; folosește date fictive/demo.
+- Fișierele personale (`.xlsx`, `import_nunta.sql`, `.db`, log-uri, `.env`, PDF-uri, uploads) rămân netrack-uite și în `.gitignore`.
+- Publicarea se face doar dintr-un commit orfan curat, pe `main`. Nu se publică niciodată branch-urile locale de istoric (`local-history`, `unslop`).
+- Fără push sau publicare fără confirmare explicită. Înainte de publicare, rulează o verificare PII pe arborele track-uit.
+
+## Rețea și update (obligatoriu)
+- Verificarea versiunii noi folosește doar GitHub Releases (`https://api.github.com/...`); fără descărcare/instalare automată.
+- Linkurile externe se deschid doar prin `@tauri-apps/plugin-opener`, cu scope restrâns la `https://github.com/*`.
+- CSP (`csp` și `devCsp`) trebuie să permită `https://api.github.com` în `connect-src`.
+- Eșecurile de rețea nu se cache-uiesc ca „fără update”; se reîncearcă la reconectare.
