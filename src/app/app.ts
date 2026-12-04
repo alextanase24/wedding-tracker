@@ -16,7 +16,6 @@ import { filter, map } from 'rxjs';
 import { PrimeTemplate } from 'primeng/api';
 import { Toast } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
-import { openUrl } from '@tauri-apps/plugin-opener';
 
 import { APP_VERSION } from './core/app-version';
 import { BUILD_TIME_TOKEN } from './core/build-info';
@@ -38,6 +37,7 @@ import { UnsavedChangesDialog } from './shared/ui/unsaved-changes/unsaved-change
 import { EventBanner } from './shared/ui/event-banner/event-banner';
 import { ConnectivityBanner } from './shared/ui/connectivity-banner/connectivity-banner';
 import { Welcome } from './features/welcome/welcome';
+import { UpdateDialog } from './features/update/update-dialog';
 import { Dict } from './core/i18n/dict';
 import { I18nService } from './core/i18n/i18n.service';
 import { DialogService } from './shared/dialog/dialog.service';
@@ -60,6 +60,7 @@ import { DialogService } from './shared/dialog/dialog.service';
     EventBanner,
     ConnectivityBanner,
     Welcome,
+    UpdateDialog,
     TooltipModule,
   ],
   selector: 'app-root',
@@ -101,7 +102,7 @@ import { DialogService } from './shared/dialog/dialog.service';
               <a
                 class="wt-nav__link wt-sidebar__update"
                 href="#"
-                (click)="openRelease($event)"
+                (click)="updates.openDialog(); $event.preventDefault()"
                 [attr.aria-label]="ro.update.aria + ': v' + update.version"
                 [attr.title]="ro.update.badge + ' v' + update.version"
               >
@@ -207,6 +208,9 @@ import { DialogService } from './shared/dialog/dialog.service';
 
     <app-confirm-dialog />
     <app-unsaved-changes-dialog />
+    @if (updates.dialogOpen()) {
+      <wt-update-dialog />
+    }
 
     <p-toast position="bottom-right" [baseZIndex]="10000" class="wt-toast">
       <ng-template pTemplate="message" let-message>
@@ -386,18 +390,6 @@ export class App {
     effect(() => {
       if (this.connectivity.isOnline()) void this.updates.check();
     });
-  }
-
-  /** Deschide în browser pagina release-ului disponibil. */
-  protected async openRelease(event: Event): Promise<void> {
-    event.preventDefault();
-    const info = this.updates.available();
-    if (!info) return;
-    try {
-      await openUrl(info.url);
-    } catch {
-      // deschiderea linkului e disponibilă doar sub Tauri; în dev browser eșuează silențios.
-    }
   }
 
   /** Deschide paleta de comenzi; o cerere repetată cât e deschisă e no-op (`open()` rezolvă null). */

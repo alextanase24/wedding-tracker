@@ -90,15 +90,26 @@ import { UpdateError, UpdateService } from '../../core/services/update.service';
           </div>
         </div>
         <div class="wt-settings__actions">
-          <button
-            type="button"
-            class="wt-button wt-button--primary"
-            [disabled]="checking()"
-            (click)="runUpdateCheck()"
-          >
-            <i class="pi pi-refresh" [class.pi-spin]="checking()" aria-hidden="true"></i>
-            {{ checking() ? ro.settings.connection.updateChecking : ro.settings.connection.updateNow }}
-          </button>
+          @if (updates.available()) {
+            <button
+              type="button"
+              class="wt-button wt-button--primary"
+              (click)="updates.openDialog()"
+            >
+              <i class="pi pi-download" aria-hidden="true"></i>
+              {{ ro.update.dialog.install }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="wt-button wt-button--primary"
+              [disabled]="checking()"
+              (click)="runUpdateCheck()"
+            >
+              <i class="pi pi-refresh" [class.pi-spin]="checking()" aria-hidden="true"></i>
+              {{ checking() ? ro.settings.connection.updateChecking : ro.settings.connection.updateNow }}
+            </button>
+          }
         </div>
       </div>
     </section>
@@ -149,10 +160,10 @@ export class SettingsConnection {
         return texts.timeout;
       case 'network':
         return texts.network;
-      case 'ratelimit':
-        return texts.ratelimit;
       case 'http':
         return texts.http.replace('{status}', String(error.status ?? ''));
+      case 'install':
+        return texts.install;
     }
   });
 

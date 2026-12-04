@@ -681,7 +681,7 @@ export const EN = {
         timeout: 'Update check timed out',
         network: 'Network unavailable or CORS',
         http: 'HTTP {status}',
-        ratelimit: 'GitHub rate limit reached',
+        install: 'Installation failed',
       },
       testOk: 'Connection works.',
       testFailed: 'Connection failed.',
@@ -749,6 +749,15 @@ export const EN = {
   update: {
     badge: 'New version',
     aria: 'New version available',
+    dialog: {
+      title: 'Update available',
+      install: 'Download and install',
+      installing: 'Installing…',
+      later: 'Later',
+      progress: 'Downloading… {percent}%',
+      downloading: 'Downloading… {downloaded} of {total}',
+      error: 'The installation failed. Check your network and try again.',
+    },
   },
   connectivity: {
     online: 'Online',

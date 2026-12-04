@@ -10,7 +10,11 @@ import type { InvokeArgs } from '@tauri-apps/api/core';
 import { App } from './app';
 import { APP_VERSION } from './core/app-version';
 import { BUILD_TIME_TOKEN } from './core/build-info';
+import type { UpdateInfo } from './core/app-info';
 import { EventContextService } from './core/services/event-context.service';
+import { UpdateService } from './core/services/update.service';
+import type { UpdateError, UpdateProgress } from './core/services/update.service';
+import { signal } from '@angular/core';
 import type { Event } from './core/models';
 import { I18nService } from './core/i18n/i18n.service';
 import { THEME_OPTIONS, WEDDING_PRESET } from './core/theme/theme.config';
@@ -368,6 +372,46 @@ describe('App', () => {
     expect(state(tip(toggleNode))).toBe('bottom:false');
     expect(moduleNode.getAttribute('aria-label')).toBeTruthy();
     expect(settingsNode.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('click pe badge-ul de versiune nouă deschide dialogul de actualizare', async () => {
+    const available = signal<UpdateInfo | null>({ version: '0.10.0', notes: 'fix' });
+    const dialogOpen = signal<boolean>(false);
+    const stub = {
+      available: available.asReadonly(),
+      dialogOpen,
+      installing: signal<boolean>(false),
+      progress: signal<UpdateProgress | null>(null),
+      lastError: signal<UpdateError | null>(null),
+      lastCheckAt: signal<number | null>(null),
+      check: vi.fn().mockResolvedValue(false),
+      install: vi.fn().mockResolvedValue(false),
+      openDialog: vi.fn((): void => dialogOpen.set(true)),
+      closeDialog: vi.fn((): void => dialogOpen.set(false)),
+    };
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([]),
+        providePrimeNG({ theme: { preset: WEDDING_PRESET, options: THEME_OPTIONS } }),
+        MessageService,
+        PrimeDialogService,
+        { provide: BUILD_TIME_TOKEN, useValue: BUILD_TIME_FIXTURE },
+        { provide: UpdateService, useValue: stub },
+      ],
+    }).compileComponents();
+    const fixture: ComponentFixture<App> = TestBed.createComponent(App);
+    await TestBed.inject(EventContextService).load();
+    fixture.detectChanges();
+
+    const badge: HTMLElement | null = fixture.nativeElement.querySelector('.wt-sidebar__update');
+    expect(badge).toBeTruthy();
+    badge?.click();
+    fixture.detectChanges();
+
+    expect(stub.openDialog).toHaveBeenCalledTimes(1);
+    expect(dialogOpen()).toBe(true);
+    expect(fixture.nativeElement.querySelector('wt-update-dialog')).toBeTruthy();
   });
 
   it('regulile proprii de sertar și de lățime sunt în stilele încărcate', async () => {

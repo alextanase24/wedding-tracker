@@ -1,7 +1,10 @@
 // Publică pe GitHub release-ul versiunii din package.json, cu instalerele deja construite.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildManifest, isCurrentArtifact, mergePlatforms, platformEntries } from './latest-json';
+import type { Artifact } from './latest-json';
 
 /** Rezultatul unei comenzi gh. */
 interface GhResult {
@@ -12,15 +15,15 @@ interface GhResult {
 
 const BUNDLE_DIR = 'src-tauri/target/release/bundle';
 const TAURI_CONF = 'src-tauri/tauri.conf.json';
-const EXCLUDED = /\.(blockmap|sig)$/i;
+const EXCLUDED = /\.blockmap$/i;
 
 type Platform = 'windows' | 'macos' | 'linux';
 
 const PLATFORMS: Platform[] = ['windows', 'macos', 'linux'];
 
 const PLATFORM_GLOBS: Record<Platform, string[]> = {
-  windows: ['**/*.{msi,exe}'],
-  macos: ['**/*.dmg', '**/*.app.tar.gz'],
+  windows: ['**/*.{msi,exe,zip,sig}'],
+  macos: ['**/*.{dmg,tar.gz,sig}'],
   linux: ['**/*.{deb,rpm,AppImage}'],
 };
 
@@ -186,12 +189,61 @@ function artifacts(root: string, version: string, platform: Platform): string[] 
     const glob = new Bun.Glob(pattern);
     for (const rel of glob.scanSync({ cwd: dir, onlyFiles: true })) {
       const name = basename(rel);
-      if (!EXCLUDED.test(name) && name.includes(`_${version}_`)) {
+      if (!EXCLUDED.test(name) && isCurrentArtifact(name, version)) {
         files.push(join(dir, rel));
       }
     }
   }
   return files.sort();
+}
+
+function signedArtifacts(files: string[]): Artifact[] {
+  return files.map((file) => {
+    const name = basename(file);
+    return name.endsWith('.sig')
+      ? { name: name.slice(0, -'.sig'.length), signature: readFileSync(file, 'utf8').trim() }
+      : { name, signature: null };
+  });
+}
+
+/** Generează latest.json din artefactele semnate, îmbinând manifestul existent al release-ului. */
+function publishLatest(root: string, platform: Platform, tag: string, version: string, files: string[]): number {
+  if (platform === 'linux') {
+    return 0;
+  }
+  const repo = gh(root, ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], false);
+  const nameWithOwner = repo.stdout.trim();
+  if (repo.status !== 0 || nameWithOwner === '') {
+    process.stderr.write('Nu pot determina repository-ul GitHub (gh repo view).\n');
+    return 1;
+  }
+  const incoming = platformEntries(nameWithOwner, tag, version, signedArtifacts(files));
+  if (Object.keys(incoming).length === 0) {
+    process.stderr.write(
+      `Nu am găsit semnături ${platform} pentru ${version}. Setează TAURI_SIGNING_PRIVATE_KEY la build.\n`,
+    );
+    return 1;
+  }
+  const notes = gh(root, ['release', 'view', tag, '--json', 'body', '--jq', '.body'], false).stdout.trim();
+  const work = mkdtempSync(join(tmpdir(), 'wt-latest-'));
+  const existingDir = join(work, 'existing');
+  mkdirSync(existingDir, { recursive: true });
+  gh(root, ['release', 'download', tag, '-p', 'latest.json', '-D', existingDir], false);
+  const existingPath = join(existingDir, 'latest.json');
+  const existing = existsSync(existingPath) ? readFileSync(existingPath, 'utf8') : null;
+  const manifestPath = join(work, 'latest.json');
+  writeFileSync(
+    manifestPath,
+    buildManifest({
+      version,
+      notes,
+      pubDate: new Date().toISOString(),
+      platforms: mergePlatforms(existing, incoming),
+    }),
+  );
+  const args = ['release', 'upload', tag, manifestPath, '--clobber'];
+  process.stdout.write(`${command(args)}\n`);
+  return gh(root, args, true).status;
 }
 
 /** Rulează publicarea pentru argumentele date, în directorul root. */
@@ -244,13 +296,30 @@ export function run(args: string[], root: string): number {
   }
 
   const exists = gh(root, ['release', 'view', tag], false).status === 0;
-  const ghArgs = exists
-    ? ['release', 'upload', tag, ...files, '--clobber']
-    : ['release', 'create', tag, '--title', tag, '--generate-notes', ...files];
+  if (!exists) {
+    const createArgs = ['release', 'create', tag, '--title', tag, '--generate-notes', '--draft'];
+    process.stdout.write(`${command(createArgs)}\n`);
+    const created = gh(root, createArgs, true);
+    if (created.status !== 0) {
+      return created.status;
+    }
+  }
 
-  process.stdout.write(`${command(ghArgs)}\n`);
-  const result = gh(root, ghArgs, true);
-  return result.status;
+  const uploadArgs = ['release', 'upload', tag, ...files, '--clobber'];
+  process.stdout.write(`${command(uploadArgs)}\n`);
+  const uploaded = gh(root, uploadArgs, true);
+  if (uploaded.status !== 0) {
+    return uploaded.status;
+  }
+
+  const manifestStatus = publishLatest(root, platform, tag, version, files);
+  if (manifestStatus !== 0) {
+    return manifestStatus;
+  }
+
+  const publishArgs = ['release', 'edit', tag, '--draft=false'];
+  process.stdout.write(`${command(publishArgs)}\n`);
+  return gh(root, publishArgs, true).status;
 }
 
 const invokedDirectly = (() => {

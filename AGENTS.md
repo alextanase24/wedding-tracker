@@ -35,7 +35,7 @@
 ## Release (obligatoriu)
 - Build local: `bun run installer` (Windows → MSI/NSIS, macOS → DMG).
 - Publicare: `bun run release:windows`, `bun run release:macos` sau `bun run release` (auto-detectează platforma). Necesită `gh` instalat și autentificat (`gh auth login`).
-- Scriptul urcă doar artefactele versiunii curente (`*_<version>_*`), creează release-ul `v<version>` sau încarcă `--clobber` pe cel existent.
+- Scriptul urcă doar artefactele versiunii curente (`*_<version>_*`), creează release-ul `v<version>` sau încarcă `--clobber` pe cel existent; `latest.json` e generat/îmbinat și urcat la fiecare release.
 - Niciodată `gh release create` cu wildcard (`*.msi`, `*-setup.exe`): urcă și build-urile vechi din `bundle/`.
 - Release-ul trebuie publicat, nu draft/prerelease, altfel `releases/latest` nu îl returnează.
 
@@ -46,7 +46,8 @@
 - Fără push sau publicare fără confirmare explicită. Înainte de publicare, rulează o verificare PII pe arborele track-uit.
 
 ## Rețea și update (obligatoriu)
-- Verificarea versiunii noi folosește doar GitHub Releases (`https://api.github.com/...`); fără descărcare/instalare automată.
+- Verificarea versiunii noi și descărcarea trec prin `tauri-plugin-updater`, care citește `https://github.com/alextanase24/wedding-tracker/releases/latest/download/latest.json`; fără GitHub API, fără cotă.
+- Utilizatorul e întrebat în aplicație și poate descărca/instala cu un click („Descarcă și instalează"); „Mai târziu" amână; fără update silențios sau forțat.
 - Linkurile externe se deschid doar prin `@tauri-apps/plugin-opener`, cu scope restrâns la `https://github.com/*`.
-- CSP (`csp` și `devCsp`) trebuie să permită `https://api.github.com` în `connect-src`.
-- Eșecurile de rețea nu se cache-uiesc ca „fără update”; se reîncearcă la reconectare.
+- CSP (`csp` și `devCsp`) păstrează `raw.githubusercontent.com` (proba de conectivitate) și nu are nevoie de `api.github.com`; traficul updaterului e nativ (plugin), nu fetch din browser.
+- Eșecurile de rețea nu se cache-uiesc ca „fără update": `available` rămâne null și `lastError` e setat; reîncercarea se face la apăsarea „Verifică acum" (`check(true)`).

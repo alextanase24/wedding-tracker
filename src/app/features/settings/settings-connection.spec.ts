@@ -33,6 +33,7 @@ interface UpdateStub {
   lastError: ReturnType<typeof vi.fn>;
   available: ReturnType<typeof vi.fn>;
   check: ReturnType<typeof vi.fn>;
+  openDialog: ReturnType<typeof vi.fn>;
 }
 
 describe('SettingsConnection', () => {
@@ -53,6 +54,7 @@ describe('SettingsConnection', () => {
       lastError: vi.fn().mockReturnValue(null),
       available: vi.fn().mockReturnValue(null),
       check: vi.fn().mockResolvedValue(true),
+      openDialog: vi.fn(),
     };
     toast = { success: vi.fn(), error: vi.fn() };
 
@@ -155,12 +157,12 @@ describe('SettingsConnection', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it('afișează motivul limitei GitHub la verificarea de actualizări', () => {
-    updates.lastError.mockReturnValue({ at: 1, code: 'ratelimit', status: 403 });
+  it('afișează motivul instalării eșuate la verificarea de actualizări', () => {
+    updates.lastError.mockReturnValue({ at: 1, code: 'install' });
 
     const fixture = render();
 
-    expect(fixture.nativeElement.textContent).toContain('Limită GitHub atinsă');
+    expect(fixture.nativeElement.textContent).toContain('Instalarea a eșuat');
   });
 
   it('afișează motivul HTTP 403 la verificarea de actualizări', () => {
@@ -183,5 +185,20 @@ describe('SettingsConnection', () => {
     expect(updates.check).toHaveBeenCalledWith(true);
     expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('cu update disponibil butonul „Descarcă și instalează” deschide dialogul', () => {
+    updates.available.mockReturnValue({ version: '0.10.0', notes: 'fix' });
+
+    const fixture = render();
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.wt-settings__actions button'),
+    );
+    const button: HTMLButtonElement = buttons[buttons.length - 1] as HTMLButtonElement;
+    expect(button.textContent).toContain('Descarcă și instalează');
+    button.click();
+
+    expect(updates.openDialog).toHaveBeenCalledTimes(1);
+    expect(updates.check).not.toHaveBeenCalled();
   });
 });

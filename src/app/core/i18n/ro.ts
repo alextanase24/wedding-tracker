@@ -680,7 +680,7 @@ export const RO = {
         timeout: 'Timeout la verificarea actualizărilor',
         network: 'Rețea indisponibilă sau CORS',
         http: 'HTTP {status}',
-        ratelimit: 'Limită GitHub atinsă',
+        install: 'Instalarea a eșuat',
       },
       testOk: 'Conexiunea funcționează.',
       testFailed: 'Conexiunea a eșuat.',
@@ -748,6 +748,15 @@ export const RO = {
   update: {
     badge: 'Versiune nouă',
     aria: 'Versiune nouă disponibilă',
+    dialog: {
+      title: 'Actualizare disponibilă',
+      install: 'Descarcă și instalează',
+      installing: 'Se instalează…',
+      later: 'Mai târziu',
+      progress: 'Se descarcă… {percent}%',
+      downloading: 'Se descarcă… {downloaded} din {total}',
+      error: 'Instalarea a eșuat. Verifică rețeaua și încearcă din nou.',
+    },
   },
   connectivity: {
     online: 'Conectat',
