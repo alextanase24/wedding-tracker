@@ -83,7 +83,19 @@ Valori aproximative, măsurate pe build-urile Windows existente:
 - **Instalator:** ~5 MB (MSI) / ~3,7 MB (NSIS).
 - **Aplicație instalată:** ~13–15 MB.
 - **Spațiu ocupat de codul sursă:** ~29 MB, fără dependențe și artefacte de build.
-- **Consum RAM:** nemăsurat.
+### Consum RAM
+
+Măsurat pe Windows, cu aplicația deschisă pe Dashboard:
+
+| Componentă | RAM (privat) |
+|---|---|
+| Backend (proces Rust) | ~6,5 MB |
+| Frontend (procese WebView2) | ~224 MB |
+| **Total** | **~231 MB** |
+
+Procesul Rust consumă puțin; majoritatea memoriei este folosită de motorul WebView2 (Chromium) care randează interfața, iar valoarea variază cu conținutul afișat.
+
+macOS: de măsurat, se va adăuga ulterior.
 
 ## Direcții viitoare
 
