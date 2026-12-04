@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.wt-banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -1.5rem -1.5rem 1.5rem;
+  padding: 0.65rem 1.5rem;
+  background: color-mix(in srgb, var(--p-content-background) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.wt-banner__icon {
+  flex: none;
+  font-size: 1.1rem;
+  color: var(--wt-accent-chrome);
+}
+
+.wt-banner__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.wt-banner__label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
+}
+
+.wt-banner__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.wt-banner__date {
+  font-weight: 400;
+  color: var(--p-text-muted-color);
+}
+
+.wt-banner__change {
+  margin-left: auto;
+  flex: none;
+}
+
+@media (max-width: 819px) {
+  .wt-banner {
+    margin: -1rem -1rem 1rem;
+    padding: 0.65rem 1rem;
+  }
+}
+
+@media (max-width: 519px) {
+  .wt-banner {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .wt-banner__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

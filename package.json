@@ -1,0 +1,50 @@
+{
+  "name": "wedding-tracker",
+  "version": "0.8.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --port 1420",
+    "gen:build-info": "bun run scripts/build-info.ts",
+    "build": "bun run gen:build-info && ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "test:ci": "bun run gen:build-info && ng test --watch=false",
+    "test:rs": "cargo.exe test --manifest-path src-tauri/Cargo.toml",
+    "test:ng": "bun run gen:build-info && ng test --watch=false",
+    "tauri": "tauri",
+    "installer": "bun run tauri build",
+    "increment-version": "bun run scripts/increment-version.ts"
+  },
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "dependencies": {
+    "@angular/cdk": "21.2.14",
+    "@angular/common": "^21.2.26",
+    "@angular/compiler": "^21.2.26",
+    "@angular/core": "^21.2.26",
+    "@angular/forms": "^21.2.26",
+    "@angular/platform-browser": "^21.2.26",
+    "@angular/router": "^21.2.26",
+    "@primeuix/themes": "^2.0.3",
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-dialog": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "primeicons": "^8.0.2",
+    "primeng": "^21.1.10",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.31",
+    "@angular/cli": "^21.2.31",
+    "@angular/compiler-cli": "^21.2.26",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tauri-apps/cli": "^2.12.6",
+    "jsdom": "^31.0.0",
+    "postcss": "^8.5.33",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.0"
+  }
+}

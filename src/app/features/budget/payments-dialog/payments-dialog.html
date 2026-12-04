@@ -1,0 +1,161 @@
+<div class="wt-payments">
+  @if (error(); as message) {
+    <p class="wt-payments__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasExpense()) {
+    <div class="wt-payments__summary">
+      <div class="wt-payments__summary-item">
+        <span class="wt-payments__summary-label">{{ ro.budget.paidTotalLabel }}</span>
+        <span class="wt-payments__summary-value">{{ paidText() }}</span>
+      </div>
+      <div class="wt-payments__summary-item wt-payments__summary-item--accent">
+        <span class="wt-payments__summary-label">{{ ro.budget.remainingLabel }}</span>
+        <span class="wt-payments__summary-value">{{ remainingText() }}</span>
+      </div>
+    </div>
+    @if (overpaid()) {
+      <p class="wt-payments__warning" role="alert">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        {{ ro.budget.overpaidWarning }}
+      </p>
+    }
+  }
+
+  @if (loading()) {
+    <p class="wt-payments__loading" role="status">{{ ro.budget.loading }}</p>
+  } @else if (payments().length === 0 && form() === null) {
+    <div class="wt-payments__empty">
+      <i class="pi pi-credit-card wt-payments__empty-icon" aria-hidden="true"></i>
+      <p class="wt-payments__empty-text">{{ ro.budget.paymentsEmpty }}</p>
+    </div>
+  } @else {
+    <ul class="wt-payments__list">
+      @for (payment of payments(); track payment.id) {
+        <li class="wt-payments__item">
+          <div class="wt-payments__item-main">
+            <span class="wt-payments__amount">{{ amountText(payment.amount) }}</span>
+            <p-tag [value]="statusOf(payment)" [severity]="severityOf(payment)"></p-tag>
+          </div>
+          <div class="wt-payments__item-meta">
+            @if (payment.dueOn !== null) {
+              <span class="wt-payments__meta">
+                <i class="pi pi-calendar" aria-hidden="true"></i>
+                {{ ro.budget.paymentsDue }}: {{ dateText(payment.dueOn) }}
+              </span>
+            }
+            @if (payment.paidOn !== null) {
+              <span class="wt-payments__meta">
+                <i class="pi pi-check" aria-hidden="true"></i>
+                {{ ro.budget.paymentsPaidOn }}: {{ dateText(payment.paidOn) }}
+              </span>
+            }
+            @if (payment.note !== null) {
+              <span class="wt-payments__note">{{ payment.note }}</span>
+            }
+          </div>
+          <div class="wt-payments__item-actions">
+            @if (payment.paidOn === null) {
+              <button
+                type="button"
+                class="wt-button wt-button--ghost wt-payments__mark"
+                (click)="markPaidToday(payment)"
+              >
+                <i class="pi pi-check-circle" aria-hidden="true"></i>
+                {{ ro.budget.markPaidToday }}
+              </button>
+            }
+            <button
+              type="button"
+              class="wt-iconbtn"
+              [attr.aria-label]="ro.budget.editButton"
+              [pTooltip]="ro.budget.editButton"
+              tooltipPosition="left"
+              (click)="openEdit(payment)"
+            >
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="wt-iconbtn"
+              [attr.aria-label]="ro.budget.deleteButton"
+              [pTooltip]="ro.budget.deleteButton"
+              tooltipPosition="left"
+              (click)="remove(payment)"
+            >
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (form() === null) {
+    <button type="button" class="wt-button wt-button--primary wt-payments__add" (click)="openNew()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.budget.paymentsAdd }}
+    </button>
+  } @else {
+    <div class="wt-payments__form">
+      <h3 class="wt-payments__form-title">
+        {{ editingId() === null ? ro.budget.addPaymentTitle : ro.budget.editPaymentTitle }}
+      </h3>
+      <div class="wt-payments__form-row">
+        <wt-field [label]="ro.budget.paymentsAmount" forId="wt-p-amount" variant="stacked">
+          <wt-money-input
+            inputId="wt-p-amount"
+            [ariaLabel]="ro.budget.paymentsAmount"
+            [ngModel]="form()?.amount ?? null"
+            (ngModelChange)="patchForm({ amount: $event })"
+          />
+        </wt-field>
+        <wt-field [label]="ro.budget.paymentsDue" forId="wt-p-due" variant="stacked">
+          <p-datepicker
+            inputId="wt-p-due"
+            dateFormat="dd.mm.yy"
+            [fluid]="true"
+            [ngModel]="dateValue(form()?.dueOn ?? '')"
+            (ngModelChange)="patchForm({ dueOn: isoOf($event) })"
+          ></p-datepicker>
+        </wt-field>
+        <wt-field [label]="ro.budget.paymentsPaidOn" forId="wt-p-paid" variant="stacked">
+          <p-datepicker
+            inputId="wt-p-paid"
+            dateFormat="dd.mm.yy"
+            [fluid]="true"
+            [ngModel]="dateValue(form()?.paidOn ?? '')"
+            (ngModelChange)="patchForm({ paidOn: isoOf($event) })"
+          ></p-datepicker>
+        </wt-field>
+      </div>
+      <wt-field [label]="ro.budget.paymentsNote" forId="wt-p-note" variant="stacked">
+        <textarea
+          id="wt-p-note"
+          class="wt-input wt-textarea"
+          rows="2"
+          [attr.maxlength]="maxNotes"
+          [value]="form()?.note ?? ''"
+          (input)="patchForm({ note: asInput($event) })"
+        ></textarea>
+      </wt-field>
+      <div class="wt-payments__form-actions">
+        <button type="button" class="wt-button wt-button--text" (click)="cancelForm()">
+          {{ ro.dialog.cancel }}
+        </button>
+        <button
+          type="button"
+          class="wt-button wt-button--primary"
+          [disabled]="form()?.amount === null || form()?.amount === undefined"
+          (click)="save()"
+        >
+          <i class="pi pi-check" aria-hidden="true"></i>
+          {{ ro.dialog.save }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

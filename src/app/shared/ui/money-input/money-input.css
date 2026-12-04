@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.wt-money-input__field {
+  width: 100%;
+}

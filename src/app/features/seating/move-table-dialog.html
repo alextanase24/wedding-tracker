@@ -1,0 +1,16 @@
+<div class="wt-move">
+  @if (tables().length === 0) {
+    <p class="wt-move__empty">{{ ro.seating.move.empty }}</p>
+  } @else {
+    <ul class="wt-move__list">
+      @for (table of tables(); track trackTable($index, table)) {
+        <li>
+          <button type="button" class="wt-move__item" (click)="choose(table)">
+            <span class="wt-move__name">{{ table.name }}</span>
+            <span class="wt-move__meta">{{ shapeLabel(table.shape) }} · {{ ratio(table) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

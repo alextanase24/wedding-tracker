@@ -1,0 +1,23 @@
+<div class="wt-dietary-tags">
+  <wt-field
+    [label]="ro.guests.dietaryTagsLabel"
+    forId="wt-bulk-dietary-tags"
+    variant="stacked"
+  >
+    <p-multiselect appendTo="body"
+      [filter]="true"
+      [resetFilterOnHide]="true"
+      inputId="wt-bulk-dietary-tags"
+      fluid
+      display="chip"
+      [options]="tagOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [placeholder]="ro.guests.selectPlaceholder"
+      [ariaLabel]="ro.guests.dietaryTagsLabel"
+      [ngModel]="tagIds()"
+      (ngModelChange)="patchTags($event)"
+    ></p-multiselect>
+  </wt-field>
+  <p class="wt-dietary-tags__hint">{{ ro.guests.bulkDietaryTagsHint }}</p>
+</div>

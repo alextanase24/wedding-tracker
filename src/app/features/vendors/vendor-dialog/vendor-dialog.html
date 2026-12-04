@@ -1,0 +1,78 @@
+<div class="wt-vendor__form">
+  @if (error(); as message) {
+    <p id="wt-v-form-error" class="wt-vendor__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.vendors.nameLabel" forId="wt-v-name">
+    <input
+      id="wt-v-name"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxName"
+      [value]="form().name"
+      [attr.aria-invalid]="!valid() && touched()"
+      [attr.aria-describedby]="!valid() && touched() ? 'wt-v-name-error' : null"
+      (input)="patchForm({ name: asInput($event) })"
+      (blur)="touched.set(true)"
+    />
+  </wt-field>
+  @if (!valid() && touched()) {
+    <p id="wt-v-name-error" class="wt-vendor__field-error" role="alert" aria-live="polite">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ ro.vendors.nameRequired }}
+    </p>
+  }
+
+  <wt-field [label]="ro.vendors.typeLabel" forId="wt-v-type" variant="stacked">
+    <p-select appendTo="body"
+      [filter]="true"
+      [resetFilterOnHide]="true"
+      inputId="wt-v-type"
+      fluid
+      [options]="typeOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [placeholder]="ro.vendors.typePlaceholder"
+      [showClear]="true"
+      [ngModel]="form().vendorTypeId"
+      (ngModelChange)="patchForm({ vendorTypeId: $event })"
+    ></p-select>
+  </wt-field>
+
+  <div class="wt-vendor__form-row">
+    <wt-field [label]="ro.vendors.phoneLabel" forId="wt-v-phone" variant="stacked">
+      <input
+        id="wt-v-phone"
+        type="tel"
+        class="wt-input"
+        pInputText
+        [value]="form().phone"
+        (input)="patchForm({ phone: asInput($event) })"
+      />
+    </wt-field>
+    <wt-field [label]="ro.vendors.emailLabel" forId="wt-v-email" variant="stacked">
+      <input
+        id="wt-v-email"
+        type="email"
+        class="wt-input"
+        pInputText
+        [value]="form().email"
+        (input)="patchForm({ email: asInput($event) })"
+      />
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.vendors.notesLabel" forId="wt-v-notes" variant="stacked">
+    <textarea
+      id="wt-v-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

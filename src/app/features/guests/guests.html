@@ -1,0 +1,478 @@
+<section class="wt-guests">
+  <header class="wt-guests__head wt-row--head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.guests.title }}</h1>
+      <p class="wt-module__description">{{ ro.guests.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-guests__new"
+      [attr.aria-label]="ro.guests.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.guests.addButton }}
+    </button>
+  </header>
+
+  <div class="wt-guests__filters">
+    <div class="wt-guests__search wt-row">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-guests__search-input"
+        [attr.aria-label]="ro.guests.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.guests.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="wt-button wt-button--ghost wt-guests__filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="wt-guests-filter-panel"
+      (click)="toggleFilters()"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i>
+      {{ ro.guests.filtersToggle }}
+      @if (activeFilterCount() > 0) {
+        <span class="wt-guests__filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    @if (activeFilterCount() > 0 || searchText()) {
+      <button
+        type="button"
+        class="wt-button wt-button--ghost wt-guests__clear"
+        (click)="clearFilters()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+        {{ ro.guests.clearFilters }}
+      </button>
+    }
+  </div>
+
+  <div id="wt-guests-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+    <div class="wt-filter-collapse__inner">
+      <div
+        class="wt-guests__filter-panel"
+        role="group"
+        [attr.aria-label]="ro.guests.filtersLabel"
+      >
+      <wt-field [label]="ro.guests.typeLabel" forId="wt-filter-type" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-type"
+          fluid
+          [options]="typeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.guests.allLabel"
+          [showClear]="true"
+          [ngModel]="store.guestTypeFilter()"
+          (ngModelChange)="onTypeFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.guests.sideLabel" forId="wt-filter-side" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-side"
+          fluid
+          [options]="sideOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.guests.allLabel"
+          [showClear]="true"
+          [ngModel]="store.sideFilter()"
+          (ngModelChange)="onSideFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.guests.statusLabel" forId="wt-filter-status" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-status"
+          fluid
+          [options]="statusOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.guests.allLabel"
+          [showClear]="true"
+          [ngModel]="store.statusFilter()"
+          (ngModelChange)="onStatusFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field
+        [label]="ro.guests.dietaryTagsLabel"
+        forId="wt-filter-dietary-tags"
+        variant="stacked"
+      >
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-dietary-tags"
+          fluid
+          [options]="dietaryTagOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.guests.allLabel"
+          [showClear]="true"
+          [ngModel]="store.dietaryTagFilter()"
+          (ngModelChange)="onDietaryTagFilter($event)"
+        ></p-select>
+      </wt-field>
+      </div>
+    </div>
+  </div>
+
+  @if (store.error(); as message) {
+    <p class="wt-guests__error wt-row" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-guests__toolbar flex flex-wrap items-center gap-2">
+      <button type="button" class="wt-button wt-button--ghost" (click)="refresh()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.guests.refreshButton }}
+      </button>
+      <span class="wt-toolbar-divider self-stretch w-px" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [disabled]="selectedCount() !== 1"
+        (click)="editSelected()"
+      >
+        <i class="pi pi-pencil" aria-hidden="true"></i>
+        {{ ro.guests.editButton }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [disabled]="selectedCount() !== 1"
+        (click)="addPlusOneSelected()"
+      >
+        <i class="pi pi-user-plus" aria-hidden="true"></i>
+        {{ ro.guests.addPlusOne }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--danger"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.guests.bulkDeleteAria"
+        (click)="deleteSelected()"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        {{ ro.guests.bulkDelete }}
+      </button>
+      <button
+        type="button"
+        class="wt-iconbtn"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tooltips.deselect"
+        [pTooltip]="ro.tooltips.deselect"
+        tooltipPosition="bottom"
+        (click)="clearSelection()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      @if (hasSelection()) {
+        <span class="wt-guests__count ml-auto">{{ ro.shared.selectedCount.replace('{N}', selectedCount()) }}</span>
+      }
+      <div class="wt-guests__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-guests-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-guests-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-guests__skeleton" role="status" [attr.aria-label]="ro.guests.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-guests__empty">
+      <i class="pi pi-users wt-guests__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-guests__empty-title">{{ ro.guests.emptyTitle }}</h2>
+      <p class="wt-guests__empty-text">{{ ro.guests.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.guests.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <div class="wt-guests__table-wrap wt-guests__table-wrap--cards">
+      <p-table
+        [value]="tableRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+        (keydown)="onTableKeydown($event)"
+      >
+        <ng-template #caption>
+          <caption class="wt-guests__caption">{{ ro.guests.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col" class="wt-guests__col-check">
+              <p-checkbox
+                [binary]="true"
+                [ngModel]="allSelected()"
+                (ngModelChange)="toggleAll($event)"
+                [indeterminate]="partialSelection()"
+                [inputId]="'wt-select-all'"
+                [ariaLabel]="ro.guests.selectAll"
+              ></p-checkbox>
+            </th>
+            <th scope="col" [attr.aria-sort]="sortAria('name')">
+              <button type="button" class="wt-guests__sort" (click)="onSort('name')">
+                {{ ro.guests.columnName }}
+                <i class="pi" [class.pi-sort-up]="store.sort() === 'name'" [class.pi-sort]="store.sort() !== 'name'" aria-hidden="true"></i>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="sortAria('type')">
+              <button type="button" class="wt-guests__sort" (click)="onSort('type')">
+                {{ ro.guests.columnType }}
+                <i class="pi" [class.pi-sort-up]="store.sort() === 'type'" [class.pi-sort]="store.sort() !== 'type'" aria-hidden="true"></i>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="sortAria('side')">
+              <button type="button" class="wt-guests__sort" (click)="onSort('side')">
+                {{ ro.guests.columnSide }}
+                <i class="pi" [class.pi-sort-up]="store.sort() === 'side'" [class.pi-sort]="store.sort() !== 'side'" aria-hidden="true"></i>
+              </button>
+            </th>
+            <th scope="col" class="wt-guests__col-date">{{ ro.guests.columnInvited }}</th>
+            <th scope="col">{{ ro.guests.columnStatus }}</th>
+            <th scope="col"><span class="wt-guests__sr">{{ ro.guests.editButton }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          @if (entry.kind === 'group') {
+            <tr class="wt-guests__group-head">
+              <td class="wt-guests__group-cell" [attr.colspan]="7">
+                <div class="wt-guests__group-inner">
+                  @if (entry.group.groupId !== null) {
+                    <button
+                      type="button"
+                      class="wt-iconbtn wt-guests__group-toggle"
+                      [attr.aria-expanded]="!entry.collapsed"
+                      [attr.aria-label]="ro.guests.groupToggle"
+                      [pTooltip]="ro.tooltips.groupToggle"
+                      tooltipPosition="bottom"
+                      (click)="toggleGroup(entry.group.groupId)"
+                    >
+                      <i class="pi" [class.pi-angle-down]="!entry.collapsed" [class.pi-angle-right]="entry.collapsed" aria-hidden="true"></i>
+                    </button>
+                  } @else {
+                    <span class="wt-guests__group-spacer" aria-hidden="true"></span>
+                  }
+                  <span class="wt-guests__group-name">{{ entry.group.name }}</span>
+                  <span class="wt-guests__group-count">
+                    {{ entry.group.rows.length }} {{ memberLabel(entry.group.rows.length) }}
+                  </span>
+                  @if (entry.group.groupId !== null) {
+                    <button
+                      type="button"
+                      class="wt-iconbtn wt-guests__group-menu-btn"
+                      [attr.aria-label]="ro.guests.groupMenu"
+                      [pTooltip]="ro.tooltips.groupActions"
+                      tooltipPosition="bottom"
+                      (click)="groupMenuEl.toggle($event); openGroupMenu($event, entry.group)"
+                    >
+                      <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @else if (entry.kind === 'row') {
+            <tr
+              class="wt-guests__row cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.row.guest.id)"
+              (click)="onRowClick($event, entry.row.guest)"
+              (contextmenu)="openRowMenu($event, entry.row.guest); rowMenuEl.toggle($event)"
+            >
+              <td class="wt-guests__col-check" (click)="$event.stopPropagation()">
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="selectedIds().has(entry.row.guest.id)"
+                  (ngModelChange)="toggleSelection(entry.row.guest.id, $event)"
+                  [inputId]="'wt-row-' + entry.row.guest.id"
+                  [ariaLabel]="ro.guests.selectRow + ' ' + entry.row.guest.displayName"
+                ></p-checkbox>
+              </td>
+              <td class="wt-guests__col-name" [attr.data-label]="ro.guests.columnName">
+                <div class="wt-guests__name-cell">
+                  <span class="wt-guests__name">{{ nameOf(entry.row.guest) }}</span>
+                  @if (dietaryTagChips(entry.row.guest); as tags) {
+                    <div class="wt-guests__dietary-tags" [attr.aria-label]="ro.guests.dietaryTagsLabel">
+                      @for (tag of tags.slice(0, 2); track tag) {
+                        <span class="wt-guests__dietary-chip">{{ tag }}</span>
+                      }
+                      @if (tags.length > 2) {
+                        <span
+                          class="wt-guests__dietary-chip wt-guests__dietary-more"
+                          [attr.aria-label]="ro.guests.dietaryMore.replace('{N}', tags.length - 2)"
+                          [pTooltip]="tags.slice(2).join(', ')"
+                          tooltipPosition="bottom"
+                        >+{{ tags.length - 2 }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (entry.row.guest.ageCategory === 'child') {
+                  <p-tag [value]="ro.guests.childTag" severity="contrast"></p-tag>
+                }
+              </td>
+              <td [attr.data-label]="ro.guests.columnType">
+                @if (labelFor(store.nomenclatures().types, entry.row.guest.guestTypeId); as typeLabel) {
+                  <span
+                    class="wt-guests__tag"
+                    [style.--tag-color]="colorFor(store.nomenclatures().types, entry.row.guest.guestTypeId)"
+                  >{{ typeLabel }}</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.guests.columnSide">
+                @if (labelFor(store.nomenclatures().sides, entry.row.guest.sideId); as sideLabel) {
+                  <span
+                    class="wt-guests__tag"
+                    [style.--tag-color]="colorFor(store.nomenclatures().sides, entry.row.guest.sideId)"
+                  >{{ sideLabel }}</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.guests.columnInvited">
+                <div class="wt-guests__chips">
+                  @for (chip of invitedChips(entry.row.guest.id); track chip) {
+                    <span class="wt-guests__chip">{{ chip }}</span>
+                  } @empty {
+                    <span class="wt-guests__muted">—</span>
+                  }
+                </div>
+              </td>
+              <td [attr.data-label]="ro.guests.columnStatus">
+                <app-guest-invitations-badge
+                  [invitations]="statusByGuest().get(entry.row.guest.id) ?? []"
+                  [statuses]="store.nomenclatures().statuses"
+                  [events]="events()"
+                  [selectedEventId]="eventContext.selectedId()"
+                />
+              </td>
+              <td class="wt-guests__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.guests.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); rowMenuEl.toggle($event); openRowMenu($event, entry.row.guest)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          } @else if (entry.kind === 'plusone') {
+            <tr
+              class="wt-guests__row wt-guests__row--plusone cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.plusOne.id)"
+              (click)="onRowClick($event, entry.plusOne)"
+            >
+              <td class="wt-guests__col-check" (click)="$event.stopPropagation()">
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="selectedIds().has(entry.plusOne.id)"
+                  (ngModelChange)="toggleSelection(entry.plusOne.id, $event)"
+                  [inputId]="'wt-row-' + entry.plusOne.id"
+                  [ariaLabel]="ro.guests.selectRow + ' ' + entry.plusOne.displayName"
+                ></p-checkbox>
+              </td>
+              <td class="wt-guests__col-name" [attr.data-label]="ro.guests.columnName">
+                <span class="wt-guests__name">{{ nameOf(entry.plusOne) }}</span>
+                @if (dietaryTagChips(entry.plusOne); as tags) {
+                  <div class="wt-guests__dietary-tags" [attr.aria-label]="ro.guests.dietaryTagsLabel">
+                    @for (tag of tags.slice(0, 2); track tag) {
+                      <span class="wt-guests__dietary-chip">{{ tag }}</span>
+                    }
+                    @if (tags.length > 2) {
+                      <span
+                        class="wt-guests__dietary-chip wt-guests__dietary-more"
+                        [attr.aria-label]="ro.guests.dietaryMore.replace('{N}', tags.length - 2)"
+                        [pTooltip]="tags.slice(2).join(', ')"
+                        tooltipPosition="bottom"
+                      >+{{ tags.length - 2 }}</span>
+                    }
+                  </div>
+                }
+              </td>
+              <td [attr.data-label]="ro.guests.columnType"></td>
+              <td [attr.data-label]="ro.guests.columnSide"></td>
+              <td [attr.data-label]="ro.guests.columnInvited">
+                <div class="wt-guests__chips">
+                  @for (chip of invitedChips(entry.plusOne.id); track chip) {
+                    <span class="wt-guests__chip">{{ chip }}</span>
+                  } @empty {
+                    <span class="wt-guests__muted">—</span>
+                  }
+                </div>
+              </td>
+              <td [attr.data-label]="ro.guests.columnStatus">
+                <app-guest-invitations-badge
+                  [invitations]="statusByGuest().get(entry.plusOne.id) ?? []"
+                  [statuses]="store.nomenclatures().statuses"
+                  [events]="events()"
+                  [selectedEventId]="eventContext.selectedId()"
+                />
+              </td>
+              <td class="wt-guests__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.guests.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); rowMenuEl.toggle($event); openPlusOneMenu(entry.plusOne)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-guests__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-guests__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+</section>
+
+<p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+<p-menu #groupMenuEl [model]="groupMenu()" [popup]="true" appendTo="body"></p-menu>

@@ -1,0 +1,334 @@
+<section class="wt-invitations">
+  <header class="wt-invitations__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.invitations.title }}</h1>
+      <p class="wt-module__description">{{ ro.invitations.description }}</p>
+    </div>
+  </header>
+
+  <div class="wt-invitations__filters">
+    <div class="wt-invitations__search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-invitations__search-input"
+        [attr.aria-label]="ro.invitations.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.invitations.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="wt-button wt-button--ghost wt-invitations__filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="wt-invitations-filter-panel"
+      (click)="toggleFilters()"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i>
+      {{ ro.invitations.filtersToggle }}
+      @if (activeFilterCount() > 0) {
+        <span class="wt-invitations__filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    @if (activeFilterCount() > 0 || searchText()) {
+      <button
+        type="button"
+        class="wt-button wt-button--ghost wt-invitations__clear"
+        (click)="clearFilters()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+        {{ ro.invitations.clearFilters }}
+      </button>
+    }
+  </div>
+
+  <div id="wt-invitations-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+    <div class="wt-filter-collapse__inner">
+      <div
+        class="wt-invitations__filter-panel"
+        role="group"
+        [attr.aria-label]="ro.invitations.filtersLabel"
+      >
+      <wt-field [label]="ro.invitations.channelLabel" forId="wt-filter-channel" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-channel"
+          fluid
+          [options]="channelOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.invitations.allLabel"
+          [showClear]="true"
+          [ngModel]="store.channelFilter()"
+          (ngModelChange)="onChannelFilter($event)"
+        ></p-select>
+      </wt-field>
+      <div class="wt-field">
+        <span class="wt-field__label">{{ ro.invitations.dueOnlyLabel }}</span>
+        <div class="wt-segmented wt-segmented--block" role="group" [attr.aria-label]="ro.invitations.dueOnlyLabel">
+          <button
+            type="button"
+            class="wt-segmented__item"
+            [class.is-active]="store.dueOnly()"
+            [attr.aria-pressed]="store.dueOnly()"
+            (click)="onDueOnly(!store.dueOnly())"
+          >
+            {{ ro.invitations.dueOnlyToggle }}
+          </button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  @if (hasRows()) {
+    <div class="wt-invitations__chips" role="group" [attr.aria-label]="ro.invitations.statusFilterLabel">
+      @for (chip of statusChips(); track chip.id) {
+        <button
+          type="button"
+          class="wt-invitations__chip"
+          [class.is-active]="chip.active"
+          [attr.aria-pressed]="chip.active"
+          [style.--tag-color]="chip.color"
+          (click)="toggleStatus(chip.id)"
+        >
+          <span class="wt-invitations__chip-label">{{ chip.label }}</span>
+          <span class="wt-invitations__chip-count">{{ chip.count }}</span>
+        </button>
+      }
+      @if (hasStatusFilter()) {
+        <button
+          type="button"
+          class="wt-button wt-button--ghost wt-invitations__chip-clear"
+          (click)="clearStatus()"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+          {{ ro.invitations.clearStatus }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (store.error(); as message) {
+    <p class="wt-invitations__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-invitations__toolbar flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        (click)="refresh()"
+      >
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.invitations.refreshButton }}
+      </button>
+      <span class="wt-toolbar-divider self-stretch w-px" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="wt-iconbtn"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tooltips.deselect"
+        [pTooltip]="ro.tooltips.deselect"
+        tooltipPosition="bottom"
+        (click)="clearSelection()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      @if (hasSelection()) {
+        <span class="wt-invitations__count ml-auto">{{ ro.shared.selectedCount.replace('{N}', selectedCount()) }}</span>
+      }
+      <div class="wt-invitations__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-invitations-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-invitations-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-invitations__skeleton" role="status" [attr.aria-label]="ro.invitations.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-invitations__empty">
+      <i class="pi pi-envelope wt-invitations__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-invitations__empty-title">{{ ro.invitations.emptyTitle }}</h2>
+      <p class="wt-invitations__empty-text">{{ ro.invitations.emptyDescription }}</p>
+      @if (hasStatusFilter() || activeFilterCount() > 0 || searchText()) {
+        <button type="button" class="wt-button wt-button--ghost" (click)="clearFilters()">
+          <i class="pi pi-filter-slash" aria-hidden="true"></i>
+          {{ ro.invitations.emptyClearFilters }}
+        </button>
+      }
+      <a class="wt-button wt-button--primary" routerLink="/guests">
+        <i class="pi pi-users" aria-hidden="true"></i>
+        {{ ro.invitations.emptyCta }}
+      </a>
+    </div>
+  } @else {
+    <div class="wt-invitations__table-wrap wt-invitations__table-wrap--cards">
+      <p-table
+        [value]="tableRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+      >
+        <ng-template #caption>
+          <caption class="wt-invitations__caption">{{ ro.invitations.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col" class="wt-invitations__col-check">
+              <span class="wt-invitations__sr">{{ ro.invitations.selectAll }}</span>
+            </th>
+            <th scope="col">{{ ro.invitations.columnGuest }}</th>
+            @if (eventContext.selectedId() === null) {
+              <th scope="col">{{ ro.invitations.columnEvent }}</th>
+            }
+            <th scope="col">{{ ro.invitations.columnStatus }}</th>
+            <th scope="col">{{ ro.invitations.columnChannel }}</th>
+            <th scope="col" class="wt-invitations__col-date">{{ ro.invitations.columnSent }}</th>
+            <th scope="col" class="wt-invitations__col-date">{{ ro.invitations.columnResponded }}</th>
+            <th scope="col" class="wt-invitations__col-date">{{ ro.invitations.columnRemind }}</th>
+            <th scope="col"><span class="wt-invitations__sr">{{ ro.invitations.editButton }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          @if (entry.kind === 'group') {
+            <tr class="wt-invitations__group-head">
+              <td class="wt-invitations__group-cell" [attr.colspan]="colCount()">
+                <div class="wt-invitations__group-inner">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="groupAllSelected(entry.group.rows)"
+                    (ngModelChange)="toggleGroup(entry.group.eventId, entry.group.rows, $event)"
+                    [indeterminate]="groupPartial(entry.group.rows)"
+                    [inputId]="'wt-group-' + entry.group.eventId"
+                    [ariaLabel]="ro.invitations.selectGroup"
+                  ></p-checkbox>
+                  <span class="wt-invitations__group-name">{{ entry.group.name }}</span>
+                  <span class="wt-invitations__group-count">
+                    {{ entry.group.rows.length }} {{ countLabel(entry.group.rows.length) }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            <tr
+              class="wt-invitations__row cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.row.invitation.id)"
+              (click)="onRowClick($event, entry.row)"
+              (keydown)="onRowKeydown($event, entry.row)"
+              (contextmenu)="openRowMenu($event, entry.row); rowMenuEl.toggle($event)"
+            >
+              <td class="wt-invitations__col-check" (click)="$event.stopPropagation()">
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="selectedIds().has(entry.row.invitation.id)"
+                  (ngModelChange)="toggleSelection(entry.row.invitation.id, $event)"
+                  [inputId]="'wt-row-' + entry.row.invitation.id"
+                  [ariaLabel]="ro.invitations.selectRow + ' ' + nameOf(entry.row)"
+                ></p-checkbox>
+              </td>
+              <td class="wt-invitations__col-name" [attr.data-label]="ro.invitations.columnGuest">
+                <span class="wt-invitations__name">{{ nameOf(entry.row) }}</span>
+              </td>
+              @if (eventContext.selectedId() === null) {
+                <td [attr.data-label]="ro.invitations.columnEvent">{{ entry.row.event.name }}</td>
+              }
+              <td
+                class="wt-invitations__col-status"
+                [attr.data-label]="ro.invitations.columnStatus"
+                [style.--tag-color]="colorFor(store.nomenclatures().statuses, entry.row.invitation.statusId)"
+              >
+                <span class="wt-invitations__tag">{{ labelFor(store.nomenclatures().statuses, entry.row.invitation.statusId) }}</span>
+              </td>
+              <td
+                class="wt-invitations__col-channel"
+                [attr.data-label]="ro.invitations.columnChannel"
+                [style.--tag-color]="entry.row.invitation.channelId !== null ? colorFor(store.nomenclatures().channels, entry.row.invitation.channelId) : null"
+              >
+                @if (entry.row.invitation.channelId !== null) {
+                  <span class="wt-invitations__tag">{{ labelFor(store.nomenclatures().channels, entry.row.invitation.channelId) }}</span>
+                } @else {
+                  <span class="wt-invitations__muted">—</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.invitations.columnSent">
+                @if (entry.row.invitation.sentOn) {
+                  {{ sentLabel(entry.row) }}
+                } @else {
+                  <span class="wt-invitations__muted">—</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.invitations.columnResponded">
+                @if (entry.row.invitation.respondedOn) {
+                  {{ respondedLabel(entry.row) }}
+                } @else {
+                  <span class="wt-invitations__muted">—</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.invitations.columnRemind">
+                @if (isDue(entry.row)) {
+                  <span class="wt-invitations__due">
+                    <i class="pi pi-bell" aria-hidden="true"></i>
+                    {{ ro.invitations.dueTag }} · {{ remindLabel(entry.row.invitation.remindOn) }}
+                  </span>
+                } @else if (entry.row.invitation.remindOn) {
+                  {{ remindLabel(entry.row.invitation.remindOn) }}
+                } @else {
+                  <span class="wt-invitations__muted">—</span>
+                }
+              </td>
+              <td class="wt-invitations__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.invitations.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); rowMenuEl.toggle($event); openRowMenu($event, entry.row)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-invitations__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-invitations__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+</section>
+
+<p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>

@@ -1,0 +1,86 @@
+<div class="wt-invitations__form">
+  @if (formError(); as message) {
+    <p id="wt-inv-form-error" class="wt-invitations__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <div class="wt-invitations__form-row">
+    <wt-field [label]="ro.invitations.statusLabel" forId="wt-inv-status" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-inv-status"
+        fluid
+        [options]="statusOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.invitations.selectPlaceholder"
+        [ngModel]="form().statusId"
+        (ngModelChange)="patchForm({ statusId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.invitations.channelLabel" forId="wt-inv-channel" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-inv-channel"
+        fluid
+        [options]="channelOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.invitations.selectPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().channelId"
+        (ngModelChange)="patchForm({ channelId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <div class="wt-invitations__form-row">
+    <wt-field [label]="ro.invitations.sentOnLabel" forId="wt-inv-sent" variant="stacked">
+      <p-datepicker
+        inputId="wt-inv-sent"
+        dateFormat="dd.mm.yy"
+        [placeholder]="ro.invitations.datePlaceholder"
+        [fluid]="true"
+        [ngModel]="sentDate()"
+        (ngModelChange)="patchForm({ sentOn: toIsoDate($event) })"
+      ></p-datepicker>
+    </wt-field>
+    <wt-field [label]="ro.invitations.respondedOnLabel" forId="wt-inv-responded" variant="stacked">
+      <p-datepicker
+        inputId="wt-inv-responded"
+        dateFormat="dd.mm.yy"
+        [placeholder]="ro.invitations.datePlaceholder"
+        [fluid]="true"
+        [ngModel]="respondedDate()"
+        (ngModelChange)="patchForm({ respondedOn: toIsoDate($event) })"
+      ></p-datepicker>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.invitations.remindOnLabel" forId="wt-inv-remind" variant="stacked">
+    <p-datepicker
+      inputId="wt-inv-remind"
+      dateFormat="dd.mm.yy"
+      [placeholder]="ro.invitations.datePlaceholder"
+      [fluid]="true"
+      [ngModel]="remindDate()"
+      (ngModelChange)="patchForm({ remindOn: toIsoDate($event) })"
+    ></p-datepicker>
+  </wt-field>
+
+  <wt-field [label]="ro.invitations.notesLabel" forId="wt-inv-notes" variant="stacked">
+    <textarea
+      id="wt-inv-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      maxlength="2000"
+      [value]="form().notes"
+      [attr.aria-describedby]="formError() ? 'wt-inv-form-error' : null"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

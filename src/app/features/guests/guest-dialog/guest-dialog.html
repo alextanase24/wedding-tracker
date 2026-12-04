@@ -1,0 +1,229 @@
+<div class="wt-guests__form">
+  @if (error(); as message) {
+    <p id="wt-g-form-error" class="wt-guests__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.guests.nameLabel" forId="wt-g-name">
+    <input
+      id="wt-g-name"
+      type="text"
+      class="wt-input"
+      pInputText
+      maxlength="100"
+      [value]="form().name"
+      [attr.aria-invalid]="!valid() && touched()"
+      [attr.aria-describedby]="!valid() && touched() ? 'wt-g-name-error' : null"
+      (input)="patchForm({ name: asInput($event) })"
+      (blur)="touched.set(true)"
+    />
+  </wt-field>
+  @if (!valid() && touched()) {
+    <p id="wt-g-name-error" class="wt-guests__field-error" role="alert" aria-live="polite">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ ro.guests.nameRequired }}
+    </p>
+  }
+
+  <div class="wt-guests__form-row">
+    <div>
+      <wt-field [label]="ro.guests.phoneLabel" forId="wt-g-phone">
+        <input
+          id="wt-g-phone"
+          type="tel"
+          class="wt-input"
+          pInputText
+          maxlength="40"
+          [value]="form().phone"
+          [attr.aria-invalid]="phoneError() !== ''"
+          [attr.aria-describedby]="phoneError() ? 'wt-g-phone-error' : null"
+          (input)="patchForm({ phone: asInput($event) })"
+        />
+      </wt-field>
+      @if (phoneError(); as message) {
+        <p id="wt-g-phone-error" class="wt-guests__field-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          {{ message }}
+        </p>
+      }
+    </div>
+    <div>
+      <wt-field [label]="ro.guests.emailLabel" forId="wt-g-email">
+        <input
+          id="wt-g-email"
+          type="email"
+          class="wt-input"
+          pInputText
+          maxlength="254"
+          [value]="form().email"
+          [attr.aria-invalid]="emailError() !== ''"
+          [attr.aria-describedby]="emailError() ? 'wt-g-email-error' : null"
+          (input)="patchForm({ email: asInput($event) })"
+        />
+      </wt-field>
+      @if (emailError(); as message) {
+        <p id="wt-g-email-error" class="wt-guests__field-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          {{ message }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="wt-guests__form-row">
+    <wt-field [label]="ro.guests.typeLabel" forId="wt-g-type" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-g-type"
+        fluid
+        [options]="typeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.guests.selectPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().guestTypeId"
+        (ngModelChange)="patchForm({ guestTypeId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.guests.sideLabel" forId="wt-g-side" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-g-side"
+        fluid
+        [options]="sideOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.guests.selectPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().sideId"
+        (ngModelChange)="patchForm({ sideId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.guests.householdLabel" forId="wt-g-group" variant="stacked">
+    <p-select appendTo="body"
+      [filter]="true"
+      [resetFilterOnHide]="true"
+      inputId="wt-g-group"
+      fluid
+      [options]="groupOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [placeholder]="ro.guests.selectPlaceholder"
+      [showClear]="true"
+      [ngModel]="form().groupId"
+      (ngModelChange)="patchForm({ groupId: $event })"
+    ></p-select>
+    @if (groupOptions().length === 0) {
+      <p class="wt-guests__group-hint">{{ ro.guests.noGroupsHint }}</p>
+    }
+  </wt-field>
+
+  <div class="wt-field">
+    <span class="wt-field__label">{{ ro.guests.ageLabel }}</span>
+    <div class="wt-segmented wt-segmented--block" role="group" [attr.aria-label]="ro.guests.ageLabel">
+      @for (option of ageOptions(); track option.value) {
+        <button
+          type="button"
+          class="wt-segmented__item"
+          [class.is-active]="form().ageCategory === option.value"
+          [attr.aria-pressed]="form().ageCategory === option.value"
+          (click)="patchForm({ ageCategory: option.value })"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <fieldset class="wt-guests__events">
+    <legend class="wt-field__label">{{ ro.guests.invitedEventsLabel }}</legend>
+    @for (event of events(); track event.id) {
+      <label class="wt-guests__event">
+        <p-checkbox
+          [binary]="true"
+          [ngModel]="form().eventIds.includes(event.id)"
+          (ngModelChange)="toggleEvent(event.id, $event)"
+          [inputId]="'wt-ev-' + event.id"
+          [ariaLabel]="event.name"
+        ></p-checkbox>
+        <span>{{ event.name }}</span>
+      </label>
+    }
+  </fieldset>
+
+  <div class="wt-field">
+    <label class="wt-field__label wt-guests__dietary-toggle" for="wt-g-dietary-switch">
+      <p-toggleswitch
+        inputId="wt-g-dietary-switch"
+        [ngModel]="dietaryOn()"
+        (ngModelChange)="setDietaryOn($event)"
+      ></p-toggleswitch>
+      <span>{{ ro.guests.dietaryLabel }}</span>
+    </label>
+    @if (dietaryOn()) {
+      <wt-field
+        [label]="ro.guests.dietaryTagsLabel"
+        forId="wt-g-dietary-tags"
+        variant="stacked"
+      >
+        <p-multiselect appendTo="body"
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-g-dietary-tags"
+          fluid
+          display="chip"
+          [options]="dietaryTagOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.guests.selectPlaceholder"
+          [ariaLabel]="ro.guests.dietaryTagsLabel"
+          [ngModel]="form().dietaryTagIds"
+          (ngModelChange)="patchForm({ dietaryTagIds: $event })"
+        ></p-multiselect>
+      </wt-field>
+      <wt-field [label]="ro.guests.dietaryDetails" forId="wt-g-dietary" variant="stacked">
+        <textarea
+          id="wt-g-dietary"
+          class="wt-input wt-textarea"
+          rows="3"
+          maxlength="1000"
+          [value]="form().dietaryNotes"
+          (input)="patchForm({ dietaryNotes: asInput($event) })"
+        ></textarea>
+      </wt-field>
+    }
+  </div>
+
+  <wt-field [label]="ro.guests.notesLabel" forId="wt-g-notes" variant="stacked">
+    <textarea
+      id="wt-g-notes"
+      class="wt-input wt-textarea"
+      maxlength="2000"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+
+  @if (form().id !== null) {
+    <div class="wt-field">
+      <span class="wt-field__label">{{ ro.guests.plusOneSection }}</span>
+      <wt-field [label]="ro.guests.plusOneNameLabel" forId="wt-g-plusone">
+        <input
+          id="wt-g-plusone"
+          type="text"
+          class="wt-input"
+          pInputText
+          maxlength="100"
+          [value]="form().plusOneName"
+          (input)="patchForm({ plusOneName: asInput($event) })"
+        />
+      </wt-field>
+    </div>
+  }
+</div>

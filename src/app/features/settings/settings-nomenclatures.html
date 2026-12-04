@@ -1,0 +1,188 @@
+<section class="wt-module wt-settings wt-nom wt-settings-enter">
+  <app-breadcrumb [currentLabel]="ro.settings.nomenclature.title" />
+  <p class="wt-module__description">{{ ro.settings.nomenclature.description }}</p>
+
+  <div class="wt-nom__layout">
+    <aside class="wt-nom__aside">
+      <ul class="wt-nom__kinds" role="list">
+        @for (kind of kinds(); track kind.kind) {
+          <li>
+            <button
+              type="button"
+              class="wt-nom__kind"
+              [class.is-active]="activeKind() === kind.kind"
+              [attr.aria-current]="activeKind() === kind.kind ? 'true' : null"
+              (click)="selectKind(kind.kind)"
+            >
+              <i [class]="kind.icon" aria-hidden="true"></i>
+              <span>{{ kind.label }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <div class="wt-nom__picker">
+      <wt-field variant="stacked" [label]="ro.settings.nomenclature.pickerLabel" forId="wt-nom-picker">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-nom-picker"
+          fluid
+          [ngModel]="activeKind()"
+          (ngModelChange)="selectKind($event)"
+          [options]="kindOptions()"
+          optionLabel="label"
+          optionValue="value"
+        />
+      </wt-field>
+    </div>
+
+    <div class="wt-nom__panel">
+      @if (store.error(); as message) {
+        <p class="wt-nom__error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          {{ message }}
+        </p>
+      }
+
+      <div class="wt-nom__panel-head">
+        <h2 class="wt-nom__panel-title">{{ activeLabel() }}</h2>
+        <div class="wt-nom__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+          <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-nom-perpage">{{ ro.shared.perPage }}</label>
+          <p-select
+            class="min-w-[6.5rem]"
+            inputId="wt-nom-perpage"
+            [options]="pageSizeSelectOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="pageSize()"
+            (ngModelChange)="onPageSizeChange($event)"
+          ></p-select>
+        </div>
+        <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ ro.settings.nomenclature.addValue }}
+        </button>
+      </div>
+
+      @if (store.loading() && !hasRows()) {
+        <div
+          class="wt-nom__skeleton"
+          role="status"
+          [attr.aria-label]="ro.settings.nomenclature.loading"
+        >
+          @for (row of [1, 2, 3]; track row) {
+            <p-skeleton width="100%" height="2.6rem"></p-skeleton>
+          }
+        </div>
+      } @else if (!hasRows()) {
+        <div class="wt-nom__empty">
+          <i class="pi pi-tags wt-nom__empty-icon" aria-hidden="true"></i>
+          <h3 class="wt-nom__empty-title">{{ ro.settings.nomenclature.emptyTitle }}</h3>
+          <p class="wt-nom__empty-text">{{ emptyText() }}</p>
+          <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            {{ ro.settings.nomenclature.addValue }}
+          </button>
+        </div>
+      } @else {
+        <div class="wt-nom__table-wrap" #drag="wtDragReorder" wtDragReorder [ids]="pageIds()" [announceTemplate]="ro.shared.movedAnnounce" (itemMoved)="onItemMoved($event)">
+          <p class="wt-nom__sr" aria-live="polite">{{ drag.announcement() }}</p>
+          <p-table
+            [value]="pageRows()"
+            [scrollable]="true"
+            scrollHeight="24rem"
+            sortMode="none"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th scope="col" class="wt-nom__col-drag">
+                  <span class="wt-nom__sr">{{ ro.shared.dragHandle }}</span>
+                </th>
+                <th scope="col">{{ ro.settings.nomenclature.columnValue }}</th>
+                <th scope="col">{{ ro.settings.nomenclature.columnUsage }}</th>
+                <th scope="col" class="wt-nom__col-actions">
+                  {{ ro.settings.nomenclature.columnActions }}
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+              <tr
+                cdkDrag
+                tabindex="0"
+                [attr.data-item-id]="row.id"
+                [attr.aria-label]="row.label"
+              >
+                <td class="wt-nom__col-drag">
+                  <button
+                    type="button"
+                    class="wt-iconbtn wt-nom__drag"
+                    cdkDragHandle
+                    [attr.aria-label]="ro.shared.dragHandle"
+                    [pTooltip]="ro.shared.dragHandle"
+                    tooltipPosition="right"
+                  >
+                    <i class="pi pi-bars" aria-hidden="true"></i>
+                  </button>
+                </td>
+                <td [attr.data-label]="ro.settings.nomenclature.columnValue">
+                  <span class="wt-nom__value">
+                    <span
+                      class="wt-nom__dot"
+                      [style.background]="row.color ?? 'var(--p-primary-color)'"
+                    ></span>
+                    {{ row.label }}
+                    @if (row.isSystem) {
+                      <span class="wt-nom__badge">{{ ro.settings.nomenclature.systemBadge }}</span>
+                    }
+                  </span>
+                </td>
+                <td [attr.data-label]="ro.settings.nomenclature.columnUsage">
+                  {{ usedBy(row.usageCount) }}
+                </td>
+                <td
+                  class="wt-nom__col-actions"
+                  [attr.data-label]="ro.settings.nomenclature.columnActions"
+                >
+                  <span class="wt-nom__actions">
+                    <button
+                      type="button"
+                      class="wt-iconbtn"
+                      [attr.aria-label]="ro.settings.nomenclature.edit"
+                      (click)="openEdit(row)"
+                    >
+                      <i class="pi pi-pencil" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="wt-iconbtn wt-nom__delete"
+                      [disabled]="row.isSystem"
+                      [attr.aria-label]="ro.settings.nomenclature.delete"
+                      (click)="onDelete(row)"
+                    >
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+          @if (hasSystem()) {
+            <p class="wt-nom__hint">{{ ro.settings.nomenclature.systemHint }}</p>
+          }
+          <div class="wt-nom__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+            <span class="wt-nom__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+            <p-paginator
+              class="ml-auto"
+              [first]="paginatorFirst()"
+              [rows]="pageSize()"
+              [totalRecords]="totalRows()"
+              (onPageChange)="onPage($event)"
+            ></p-paginator>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

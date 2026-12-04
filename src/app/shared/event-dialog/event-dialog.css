@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.wt-event-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.wt-event-dialog__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, transparent);
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  color: var(--p-text-color);
+  font-weight: 550;
+}
+
+.wt-event-dialog__estimated {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  color: var(--p-text-color);
+}

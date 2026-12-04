@@ -1,0 +1,57 @@
+<section class="wt-welcome">
+  <div class="wt-welcome__intro">
+    <h1 class="wt-welcome__title">{{ ro.welcome.title }}</h1>
+    <p class="wt-welcome__lead">{{ ro.welcome.description }}</p>
+  </div>
+
+  @if (eventContext.events().length === 0) {
+    <div class="wt-welcome__empty">
+      <i class="pi pi-calendar-plus wt-welcome__empty-icon" aria-hidden="true"></i>
+      <p class="wt-welcome__empty-title">{{ ro.welcome.emptyTitle }}</p>
+      <p class="wt-welcome__empty-text">{{ ro.welcome.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.welcome.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <div class="wt-welcome__grid-head">
+      <button type="button" class="wt-button wt-button--ghost" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.events.createTitle }}
+      </button>
+    </div>
+    <ul class="wt-welcome__grid">
+      @for (event of eventContext.events(); track event.id) {
+        <li class="wt-welcome__cell">
+          <button
+            type="button"
+            class="wt-welcome__card"
+            (click)="select(event.id)"
+          >
+            <span class="wt-welcome__card-name">{{ event.name }}</span>
+            @if (event.date) {
+              <span class="wt-welcome__card-meta">
+                <i class="pi pi-calendar" aria-hidden="true"></i>
+                <span>{{ dateLabel(event.date, event.isEstimated) }}</span>
+              </span>
+            }
+            @if (event.location) {
+              <span class="wt-welcome__card-meta">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <span>{{ event.location }}</span>
+              </span>
+            }
+            @if (daysLabel(event); as days) {
+              <span class="wt-welcome__card-meta">
+                <i class="pi pi-clock" aria-hidden="true"></i>
+                <span>{{ days }}</span>
+              </span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+

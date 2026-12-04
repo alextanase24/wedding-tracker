@@ -1,0 +1,276 @@
+<section class="wt-gifts">
+  <header class="wt-gifts__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.gifts.title }}</h1>
+      <p class="wt-module__description">{{ ro.gifts.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-gifts__new"
+      [attr.aria-label]="ro.gifts.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.gifts.addButton }}
+    </button>
+  </header>
+
+  @if (hasRows()) {
+    <div class="wt-gifts__totals" role="group" [attr.aria-label]="ro.gifts.title">
+      <div class="wt-gifts__total">
+        <span class="wt-gifts__total-label">{{ ro.gifts.totalsMoney }}</span>
+        <span class="wt-gifts__total-value">{{ store.totalsView().moneyTotalText }}</span>
+      </div>
+      <div class="wt-gifts__total">
+        <span class="wt-gifts__total-label">{{ ro.gifts.totalsCount }}</span>
+        <span class="wt-gifts__total-value">{{ store.totalsView().giftsCount }}</span>
+      </div>
+      <p class="wt-gifts__totals-caption">{{ ro.gifts.totalsCaption }}</p>
+    </div>
+  }
+
+  <div class="wt-gifts__filters">
+    <div class="wt-gifts__search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-gifts__search-input"
+        [attr.aria-label]="ro.gifts.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.gifts.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="wt-button wt-button--ghost wt-gifts__filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="wt-gifts-filter-panel"
+      (click)="toggleFilters()"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i>
+      {{ ro.gifts.filtersToggle }}
+      @if (activeFilterCount() > 0) {
+        <span class="wt-gifts__filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    @if (activeFilterCount() > 0 || searchText()) {
+      <button
+        type="button"
+        class="wt-button wt-button--ghost wt-gifts__clear"
+        (click)="clearFilters()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+        {{ ro.gifts.clearFilters }}
+      </button>
+    }
+  </div>
+
+  <div id="wt-gifts-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+    <div class="wt-filter-collapse__inner">
+      <div
+        class="wt-gifts__filter-panel"
+        role="group"
+        [attr.aria-label]="ro.gifts.filtersLabel"
+      >
+      <wt-field [label]="ro.gifts.typeLabel" forId="wt-filter-type" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-type"
+          fluid
+          [options]="typeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.gifts.allLabel"
+          [showClear]="true"
+          [ngModel]="store.typeFilter()"
+          (ngModelChange)="onTypeFilter($event)"
+        ></p-select>
+      </wt-field>
+      </div>
+    </div>
+  </div>
+
+  @if (store.error(); as message) {
+    <p class="wt-gifts__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-gifts__toolbar flex flex-wrap items-center gap-2">
+      <button type="button" class="wt-button wt-button--ghost" (click)="refresh()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.gifts.refreshButton }}
+      </button>
+      <span class="wt-toolbar-divider self-stretch w-px" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="wt-button wt-button--danger"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.gifts.bulkDeleteAria"
+        (click)="deleteSelected()"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        {{ ro.gifts.bulkDelete }}
+      </button>
+      <button
+        type="button"
+        class="wt-iconbtn"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tooltips.deselect"
+        [pTooltip]="ro.tooltips.deselect"
+        tooltipPosition="bottom"
+        (click)="clearSelection()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      @if (hasSelection()) {
+        <span class="wt-gifts__count ml-auto">{{ ro.shared.selectedCount.replace('{N}', selectedCount()) }}</span>
+      }
+      <div class="wt-gifts__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-gifts-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-gifts-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-gifts__skeleton" role="status" [attr.aria-label]="ro.gifts.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-gifts__empty">
+      <i class="pi pi-gift wt-gifts__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-gifts__empty-title">{{ ro.gifts.emptyTitle }}</h2>
+      <p class="wt-gifts__empty-text">{{ ro.gifts.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.gifts.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <div class="wt-gifts__table-wrap wt-gifts__table-wrap--cards">
+      <p-table
+        [value]="tableRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+      >
+        <ng-template #caption>
+          <caption class="wt-gifts__caption">{{ ro.gifts.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">{{ ro.gifts.colGiver }}</th>
+            <th scope="col">{{ ro.gifts.colType }}</th>
+            <th scope="col" class="wt-gifts__col-money">{{ ro.gifts.colAmount }}</th>
+            <th scope="col" class="wt-gifts__col-date">{{ ro.gifts.colReceived }}</th>
+            <th scope="col">{{ ro.gifts.colNotes }}</th>
+            <th scope="col"><span class="wt-gifts__sr">{{ ro.gifts.rowMenu }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          @if (entry.kind === 'group') {
+            <tr class="wt-gifts__group-head">
+              <td class="wt-gifts__group-cell" [attr.colspan]="6">
+                <div class="wt-gifts__group-inner">
+                  <button
+                    type="button"
+                    class="wt-iconbtn wt-gifts__group-toggle"
+                    [attr.aria-expanded]="!entry.collapsed"
+                    [attr.aria-label]="ro.tooltips.groupToggle"
+                    [pTooltip]="ro.tooltips.groupToggle"
+                    tooltipPosition="bottom"
+                    (click)="toggleGroup(entry.index)"
+                  >
+                    <i class="pi" [class.pi-angle-down]="!entry.collapsed" [class.pi-angle-right]="entry.collapsed" aria-hidden="true"></i>
+                  </button>
+                  <span class="wt-gifts__group-name">{{ entry.group.name }}</span>
+                  <span class="wt-gifts__group-count">
+                    {{ entry.group.rows.length }} {{ ro.gifts.giftsWord }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            <tr
+              class="wt-gifts__row cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.row.gift.id)"
+              (click)="onRowClick($event, entry.row.gift)"
+              (contextmenu)="openRowMenu($event, entry.row.gift); rowMenuEl.toggle($event)"
+            >
+              <td class="wt-gifts__col-giver" [attr.data-label]="ro.gifts.colGiver">
+                <div class="wt-gifts__giver-cell">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="selectedIds().has(entry.row.gift.id)"
+                    (ngModelChange)="toggleSelection(entry.row.gift.id, $event)"
+                    [inputId]="'wt-select-' + entry.row.gift.id"
+                    [ariaLabel]="ro.gifts.selectRow + ' ' + entry.row.gift.giverDisplayName"
+                  ></p-checkbox>
+                  <span class="wt-gifts__name">{{ entry.row.gift.giverDisplayName }}</span>
+                </div>
+              </td>
+              <td [attr.data-label]="ro.gifts.colType">
+                <span class="wt-gifts__type">{{ typeText(entry.row) }}</span>
+              </td>
+              <td class="wt-gifts__col-money" [attr.data-label]="ro.gifts.colAmount">{{ entry.row.amountText }}</td>
+              <td class="wt-gifts__col-date" [attr.data-label]="ro.gifts.colReceived">{{ entry.row.receivedText }}</td>
+              <td [attr.data-label]="ro.gifts.colNotes">
+                @if (entry.row.gift.notes; as notes) {
+                  <span class="wt-gifts__notes">{{ notes }}</span>
+                } @else {
+                  <span class="wt-gifts__muted">—</span>
+                }
+              </td>
+              <td class="wt-gifts__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.gifts.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); openRowMenu($event, entry.row.gift); rowMenuEl.toggle($event)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-gifts__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-gifts__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+
+  <p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+</section>

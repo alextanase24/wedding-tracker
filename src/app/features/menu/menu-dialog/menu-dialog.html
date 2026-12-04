@@ -1,0 +1,133 @@
+<div class="wt-menu-dialog__form">
+  @if (error(); as message) {
+    <p id="wt-m-form-error" class="wt-menu-dialog__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <div class="wt-menu-dialog__row">
+    <wt-field [label]="ro.menu.sectionLabel" forId="wt-m-section" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-m-section"
+        fluid
+        [options]="sectionOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="form().section"
+        (ngModelChange)="onSectionChange($event)"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.menu.typeLabel" forId="wt-m-type" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-m-type"
+        fluid
+        [options]="typeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.menu.selectPlaceholder"
+        [ngModel]="form().typeId"
+        (ngModelChange)="patchForm({ typeId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.menu.nameLabel" forId="wt-m-name" variant="stacked">
+    <input
+      id="wt-m-name"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxName"
+      [value]="form().name"
+      [attr.aria-invalid]="error() !== ''"
+      [attr.aria-describedby]="error() ? 'wt-m-form-error' : null"
+      (input)="patchForm({ name: asInput($event) })"
+    />
+  </wt-field>
+
+  <wt-field [label]="ro.menu.descriptionLabel" forId="wt-m-description" variant="stacked">
+    <textarea
+      id="wt-m-description"
+      class="wt-input wt-textarea"
+      rows="2"
+      [attr.maxlength]="maxDescription"
+      [value]="form().description"
+      (input)="patchForm({ description: asInput($event) })"
+    ></textarea>
+  </wt-field>
+
+  <div class="wt-menu-dialog__row">
+    <wt-field [label]="ro.menu.qtyLabel" forId="wt-m-qty" variant="stacked">
+      <input
+        id="wt-m-qty"
+        type="text"
+        inputmode="decimal"
+        class="wt-input"
+        pInputText
+        maxlength="10"
+        [attr.aria-label]="ro.menu.qtyLabel"
+        [ngModel]="qtyDraft()"
+        (ngModelChange)="onQtyInput($event)"
+        (blur)="commitQty()"
+        (keydown.enter)="commitQty($event)"
+      />
+    </wt-field>
+    <wt-field [label]="ro.menu.unitLabel" forId="wt-m-unit" variant="stacked">
+      <input
+        id="wt-m-unit"
+        type="text"
+        class="wt-input"
+        pInputText
+        [attr.maxlength]="maxUnit"
+        [value]="form().unit"
+        (input)="patchForm({ unit: asInput($event) })"
+      />
+    </wt-field>
+  </div>
+
+  <div class="wt-menu-dialog__row">
+    <wt-field [label]="ro.menu.priceLabel" forId="wt-m-price" variant="stacked">
+      <wt-money-input
+        inputId="wt-m-price"
+        [ariaLabel]="ro.menu.priceLabel"
+        [ngModel]="form().pricePerPerson"
+        (ngModelChange)="patchForm({ pricePerPerson: $event })"
+      ></wt-money-input>
+    </wt-field>
+    <wt-field [label]="ro.menu.appliesLabel" forId="wt-m-applies" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-m-applies"
+        fluid
+        [options]="appliesOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="form().appliesTo"
+        (ngModelChange)="patchForm({ appliesTo: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.guests.dietaryTagsLabel" forId="wt-m-tags" variant="stacked">
+    <p-multiselect appendTo="body"
+      [filter]="true"
+      [resetFilterOnHide]="true"
+      inputId="wt-m-tags"
+      fluid
+      display="chip"
+      [options]="tagOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [placeholder]="ro.menu.selectPlaceholder"
+      [ariaLabel]="ro.guests.dietaryTagsLabel"
+      [ngModel]="form().tagIds"
+      (ngModelChange)="patchForm({ tagIds: $event })"
+    ></p-multiselect>
+  </wt-field>
+</div>

@@ -1,0 +1,381 @@
+<section class="wt-budget">
+  <header class="wt-budget__head wt-row--head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.budget.title }}</h1>
+      <p class="wt-module__description">{{ ro.budget.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-budget__new"
+      [attr.aria-label]="ro.budget.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.budget.addButton }}
+    </button>
+  </header>
+
+  @if (hasRows()) {
+    <div class="wt-budget__totals" role="group" [attr.aria-label]="ro.budget.title">
+      <div class="wt-budget__total">
+        <span class="wt-budget__total-label">{{ ro.budget.totalsEstimated }}</span>
+        <span class="wt-budget__total-value">{{ store.totalsView().estimatedText }}</span>
+      </div>
+      <div class="wt-budget__total">
+        <span class="wt-budget__total-label">{{ ro.budget.totalsActual }}</span>
+        <span class="wt-budget__total-value">{{ store.totalsView().actualText }}</span>
+      </div>
+      <div class="wt-budget__total">
+        <span class="wt-budget__total-label">{{ ro.budget.totalsPaid }}</span>
+        <span class="wt-budget__total-value">{{ store.totalsView().paidText }}</span>
+      </div>
+      <div class="wt-budget__total wt-budget__total--accent">
+        <span class="wt-budget__total-label">{{ ro.budget.totalsRemaining }}</span>
+        <span class="wt-budget__total-value">{{ store.totalsView().remainingText }}</span>
+      </div>
+      <p class="wt-budget__totals-caption">{{ ro.budget.totalsCaption }}</p>
+    </div>
+  }
+
+  <div class="wt-budget__filters wt-row">
+    <div class="wt-budget__search wt-row wt-row-pad">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-budget__search-input"
+        [attr.aria-label]="ro.budget.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.budget.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="wt-button wt-button--ghost wt-budget__filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="wt-budget-filter-panel"
+      (click)="toggleFilters()"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i>
+      {{ ro.budget.filtersToggle }}
+      @if (activeFilterCount() > 0) {
+        <span class="wt-budget__filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    @if (activeFilterCount() > 0 || searchText()) {
+      <button
+        type="button"
+        class="wt-button wt-button--ghost wt-budget__clear"
+        (click)="clearFilters()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+        {{ ro.budget.clearFilters }}
+      </button>
+    }
+  </div>
+
+  <div id="wt-budget-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+    <div class="wt-filter-collapse__inner">
+      <div
+        class="wt-budget__filter-panel"
+        role="group"
+        [attr.aria-label]="ro.budget.filtersLabel"
+      >
+      <wt-field [label]="ro.budget.categoryLabel" forId="wt-filter-category" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-category"
+          fluid
+          [options]="categoryOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.budget.allLabel"
+          [showClear]="true"
+          [ngModel]="store.categoryFilter()"
+          (ngModelChange)="onCategoryFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.budget.vendorLabel" forId="wt-filter-vendor" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-vendor"
+          fluid
+          [options]="vendorOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.budget.allLabel"
+          [showClear]="true"
+          [ngModel]="store.vendorFilter()"
+          (ngModelChange)="onVendorFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.budget.payerLabel" forId="wt-filter-payer" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-payer"
+          fluid
+          [options]="payerOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.budget.allLabel"
+          [showClear]="true"
+          [ngModel]="store.payerFilter()"
+          (ngModelChange)="onPayerFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.budget.statusLabel" forId="wt-filter-status" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-status"
+          fluid
+          [options]="statusOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.budget.allLabel"
+          [showClear]="true"
+          [ngModel]="store.statusFilter()"
+          (ngModelChange)="onStatusFilter($event)"
+        ></p-select>
+      </wt-field>
+      <label class="wt-budget__overdue">
+        <p-checkbox
+          [binary]="true"
+          [ngModel]="store.onlyOverdue()"
+          (ngModelChange)="onOnlyOverdue($event)"
+          [inputId]="'wt-filter-overdue'"
+          [ariaLabel]="ro.budget.onlyOverdueLabel"
+        ></p-checkbox>
+        <span>{{ ro.budget.onlyOverdueLabel }}</span>
+      </label>
+      </div>
+    </div>
+  </div>
+
+  @if (store.error(); as message) {
+    <p class="wt-budget__error wt-row wt-row-pad" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-budget__toolbar flex flex-wrap items-center gap-2">
+      <button type="button" class="wt-button wt-button--ghost" (click)="refresh()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.budget.refreshButton }}
+      </button>
+      <span class="wt-toolbar-divider self-stretch w-px" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="wt-button wt-button--danger"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.budget.bulkDeleteAria"
+        (click)="deleteSelected()"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        {{ ro.budget.bulkDelete }}
+      </button>
+      <button
+        type="button"
+        class="wt-iconbtn"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tooltips.deselect"
+        [pTooltip]="ro.tooltips.deselect"
+        tooltipPosition="bottom"
+        (click)="clearSelection()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      @if (hasSelection()) {
+        <span class="wt-budget__count ml-auto">{{ ro.shared.selectedCount.replace('{N}', selectedCount()) }}</span>
+      }
+      <div class="wt-budget__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-budget-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-budget-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-budget__skeleton" role="status" [attr.aria-label]="ro.budget.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-budget__empty">
+      <i class="pi pi-wallet wt-budget__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-budget__empty-title">{{ ro.budget.emptyTitle }}</h2>
+      <p class="wt-budget__empty-text">{{ ro.budget.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.budget.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <div class="wt-budget__table-wrap wt-budget__table-wrap--cards">
+      <p-table
+        [value]="tableRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+      >
+        <ng-template #caption>
+          <caption class="wt-budget__caption">{{ ro.budget.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col" class="wt-budget__col-check">
+              <p-checkbox
+                [binary]="true"
+                [ngModel]="allSelected()"
+                (ngModelChange)="toggleAll($event)"
+                [indeterminate]="partialSelection()"
+                [inputId]="'wt-select-all'"
+                [ariaLabel]="ro.budget.selectAll"
+              ></p-checkbox>
+            </th>
+            <th scope="col">{{ ro.budget.colTitle }}</th>
+            <th scope="col">{{ ro.budget.colVendor }}</th>
+            <th scope="col">{{ ro.budget.colPayer }}</th>
+            <th scope="col" class="wt-budget__col-money">{{ ro.budget.colEstimated }}</th>
+            <th scope="col" class="wt-budget__col-money">{{ ro.budget.colActual }}</th>
+            <th scope="col" class="wt-budget__col-money">{{ ro.budget.colPaid }}</th>
+            <th scope="col" class="wt-budget__col-money">{{ ro.budget.colRemaining }}</th>
+            <th scope="col">{{ ro.budget.colStatus }}</th>
+            <th scope="col" class="wt-budget__col-date">{{ ro.budget.colDue }}</th>
+            <th scope="col"><span class="wt-budget__sr">{{ ro.budget.rowMenu }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          @if (entry.kind === 'group') {
+            <tr class="wt-budget__group-head">
+              <td class="wt-budget__group-cell" [attr.colspan]="11">
+                <div class="wt-budget__group-inner">
+                  <button
+                    type="button"
+                    class="wt-iconbtn wt-budget__group-toggle"
+                    [attr.aria-expanded]="!entry.collapsed"
+                    [attr.aria-label]="ro.tooltips.groupToggle"
+                    [pTooltip]="ro.tooltips.groupToggle"
+                    tooltipPosition="bottom"
+                    (click)="toggleGroup(entry.index)"
+                  >
+                    <i class="pi" [class.pi-angle-down]="!entry.collapsed" [class.pi-angle-right]="entry.collapsed" aria-hidden="true"></i>
+                  </button>
+                  <span class="wt-budget__group-name">{{ entry.group.name }}</span>
+                  <span class="wt-budget__group-count">
+                    {{ entry.group.rows.length }} {{ ro.budget.expensesWord }}
+                  </span>
+                  <span class="wt-budget__group-sums">
+                    {{ ro.budget.totalsEstimated }}: {{ groupEstimated(entry) }}
+                    · {{ ro.budget.totalsPaid }}: {{ groupPaid(entry) }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            <tr
+              class="wt-budget__row cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.row.expense.id)"
+              (click)="onRowClick($event, entry.row.expense)"
+              (contextmenu)="openRowMenu($event, entry.row.expense); rowMenuEl.toggle($event)"
+            >
+              <td class="wt-budget__col-check" (click)="$event.stopPropagation()">
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="selectedIds().has(entry.row.expense.id)"
+                  (ngModelChange)="toggleSelection(entry.row.expense.id, $event)"
+                  [inputId]="'wt-row-' + entry.row.expense.id"
+                  [ariaLabel]="ro.budget.selectRow + ' ' + entry.row.expense.title"
+                ></p-checkbox>
+              </td>
+              <td class="wt-budget__col-title" [attr.data-label]="ro.budget.colTitle">
+                <span class="wt-budget__name">{{ entry.row.expense.title }}</span>
+              </td>
+              <td [attr.data-label]="ro.budget.colVendor">
+                @if (vendorName(entry.row.expense.vendorId); as name) {
+                  <span>{{ name }}</span>
+                } @else {
+                  <span class="wt-budget__muted">—</span>
+                }
+              </td>
+              <td [attr.data-label]="ro.budget.colPayer">
+                @if (labelFor(store.nomenclatures().payers, entry.row.expense.payerId); as payer) {
+                  <span>{{ payer }}</span>
+                } @else {
+                  <span class="wt-budget__muted">—</span>
+                }
+              </td>
+              <td class="wt-budget__col-money" [attr.data-label]="ro.budget.colEstimated">{{ entry.row.estimatedText }}</td>
+              <td class="wt-budget__col-money" [attr.data-label]="ro.budget.colActual">{{ entry.row.actualText }}</td>
+              <td class="wt-budget__col-money" [attr.data-label]="ro.budget.colPaid">{{ entry.row.paidText }}</td>
+              <td class="wt-budget__col-money wt-budget__col-remaining" [attr.data-label]="ro.budget.colRemaining">{{ entry.row.remainingText }}</td>
+              <td [attr.data-label]="ro.budget.colStatus">
+                <p-tag
+                  [value]="badgeText(entry.row)"
+                  [severity]="entry.row.badge.severity"
+                ></p-tag>
+              </td>
+              <td class="wt-budget__col-date" [attr.data-label]="ro.budget.colDue">
+                @if (dueText(entry.row); as due) {
+                  <span class="wt-budget__due">
+                    @if (entry.row.expense.overdue) {
+                      <i class="pi pi-bell wt-budget__due-bell" aria-hidden="true"></i>
+                    }
+                    {{ due }}
+                  </span>
+                } @else {
+                  <span class="wt-budget__muted">—</span>
+                }
+              </td>
+              <td class="wt-budget__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.budget.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); rowMenuEl.toggle($event); openRowMenu($event, entry.row.expense)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-budget__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-budget__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+
+  <p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+</section>

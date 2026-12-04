@@ -1,0 +1,116 @@
+<p
+  class="wt-itinerary__sr"
+  aria-live="polite"
+  aria-atomic="true"
+  [attr.aria-label]="ro.itinerary.title"
+>
+  {{ drag.announcement() }}
+</p>
+
+<p-timeline
+  #drag="wtDragReorder"
+  class="wt-itinerary__timeline"
+  [value]="rows()"
+  layout="vertical"
+  wtDragReorder
+  [ids]="ids()"
+  [announceTemplate]="ro.shared.movedAnnounce"
+  (itemMoved)="itemMoved.emit($event)"
+  [attr.aria-label]="ro.itinerary.title"
+>
+  <ng-template #opposite let-row>
+    <span class="wt-itinerary__time">{{ timeText(row.item.startTime) }}</span>
+  </ng-template>
+
+  <ng-template #content let-row>
+    <span class="wt-itinerary__time wt-itinerary__time--mobile">
+      {{ timeText(row.item.startTime) }}
+    </span>
+
+    <article
+      class="wt-itinerary__card"
+      cdkDrag
+      cdkDragRootElement=".p-timeline-event"
+      [cdkDragData]="row.item"
+      tabindex="0"
+      [attr.data-item-id]="row.item.id"
+      [attr.aria-label]="cardLabel(row)"
+    >
+      <button
+        type="button"
+        class="wt-iconbtn wt-itinerary__drag"
+        cdkDragHandle
+        [attr.aria-label]="ro.shared.dragHandle"
+        [pTooltip]="ro.shared.dragHandle"
+        tooltipPosition="right"
+      >
+        <i class="pi pi-bars" aria-hidden="true"></i>
+      </button>
+
+      <div class="wt-itinerary__body">
+        <div class="wt-itinerary__title-row">
+          <h2 class="wt-itinerary__title">{{ row.item.title }}</h2>
+          @if (row.outOfOrder) {
+            <span class="wt-itinerary__hint">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              {{ ro.itinerary.orderHint }}
+            </span>
+          }
+        </div>
+
+        @if (row.item.location || row.item.responsible) {
+          <ul class="wt-itinerary__meta">
+            @if (row.item.location) {
+              <li>
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <span>{{ row.item.location }}</span>
+              </li>
+            }
+            @if (row.item.responsible) {
+              <li>
+                <i class="pi pi-user" aria-hidden="true"></i>
+                <span>{{ row.item.responsible }}</span>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (row.item.notes) {
+          <button
+            type="button"
+            class="wt-itinerary__notes-toggle"
+            [attr.aria-expanded]="notesOpen(row.item.id)"
+            [attr.aria-label]="
+              notesOpen(row.item.id) ? ro.itinerary.notesHide : ro.itinerary.notesShow
+            "
+            (click)="toggleNotes(row.item.id)"
+          >
+            <i
+              class="pi"
+              [class.pi-angle-right]="!notesOpen(row.item.id)"
+              [class.pi-angle-down]="notesOpen(row.item.id)"
+              aria-hidden="true"
+            ></i>
+            {{ ro.itinerary.notesToggle }}
+          </button>
+          @if (notesOpen(row.item.id)) {
+            <p class="wt-itinerary__notes">{{ row.item.notes }}</p>
+          }
+        }
+      </div>
+
+      <div class="wt-itinerary__controls">
+        <button
+          type="button"
+          class="wt-iconbtn"
+          [attr.aria-label]="ro.itinerary.rowMenu"
+          [pTooltip]="ro.tooltips.rowActions"
+          tooltipPosition="left"
+          (click)="$event.stopPropagation(); requestRowMenu($event, row.item)"
+        >
+          <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+        </button>
+      </div>
+    </article>
+  </ng-template>
+</p-timeline>

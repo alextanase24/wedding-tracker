@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+.wt-vendor__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.wt-vendor__form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wt-vendor__form-row > .wt-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.wt-vendor__form-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, transparent);
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  color: var(--p-text-color);
+  font-weight: 500;
+}
+.wt-vendor__field-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: var(--p-red-500, #ef4444);
+}

@@ -1,0 +1,20 @@
+.wt-banner__sheet-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.wt-banner__new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--wt-accent-chrome);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.wt-banner__new:focus-visible {
+  outline: 2px solid var(--wt-accent-chrome);
+  outline-offset: 2px;
+}

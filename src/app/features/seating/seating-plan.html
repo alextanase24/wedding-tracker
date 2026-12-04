@@ -1,0 +1,187 @@
+@if (loading() && tables().length === 0) {
+  <div class="wt-plan-skeleton" role="status" [attr.aria-label]="ro.seating.loading">
+    @for (row of [1, 2, 3]; track row) {
+      <p-skeleton [width]="'100%'" height="3.2rem"></p-skeleton>
+    }
+  </div>
+} @else if (tables().length === 0) {
+  <div class="wt-plan-empty">
+    <i class="pi pi-th-large text-[1.8rem] text-[var(--p-primary-color)]" aria-hidden="true"></i>
+    <h2 class="text-[1.1rem] font-[650]">{{ ro.seating.noTablesTitle }}</h2>
+    <p class="max-w-[40ch] text-[var(--p-text-muted-color)]">{{ ro.seating.noTablesText }}</p>
+    <button type="button" class="wt-button wt-button--primary" (click)="createRequested.emit()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.seating.addFirstTable }}
+    </button>
+  </div>
+} @else {
+  <div class="wt-plan__toolbar" role="toolbar" [attr.aria-label]="ro.seating.plan.toolbarAria">
+    <button type="button" class="wt-button wt-plan__tool" (click)="arrange()">
+      <i class="pi pi-th-large" aria-hidden="true"></i>
+      {{ ro.seating.plan.arrange }}
+    </button>
+    @if (selectedTable(); as table) {
+      <button
+        type="button"
+        class="wt-button wt-plan__tool"
+        (click)="configureRequested.emit(table)"
+      >
+        <i class="pi pi-pencil" aria-hidden="true"></i>
+        {{ ro.seating.editor.configure }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--danger wt-plan__tool"
+        [attr.aria-label]="ro.seating.plan.deleteAria.replace('{NAME}', table.name)"
+        (click)="deleteRequested.emit(table)"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        {{ ro.seating.editor.delete }}
+      </button>
+    }
+  </div>
+  <div #canvas class="wt-plan" role="group" [attr.aria-label]="ro.seating.mode.plan">
+    @if (guides(); as guide) {
+      <div class="wt-plan__guides" [class.is-fading]="fading()" aria-hidden="true">
+        <span class="wt-plan__guide" [style.left.%]="guide.x"></span>
+        <span class="wt-plan__guide wt-plan__guide--horizontal" [style.top.%]="guide.y"></span>
+        @if (guide.snapX !== null) {
+          <span class="wt-plan__guide wt-plan__guide--snapped" [style.left.%]="guide.snapX"></span>
+        }
+        @if (guide.snapY !== null) {
+          <span
+            class="wt-plan__guide wt-plan__guide--horizontal wt-plan__guide--snapped"
+            [style.top.%]="guide.snapY"
+          ></span>
+        }
+      </div>
+    }
+    @for (view of views(); track view.table.id) {
+      <div
+        class="wt-plan__item"
+        [class.is-selected]="selectedId() === view.table.id"
+        [style.left.%]="left(view)"
+        [style.top.%]="top(view)"
+        wtDropTarget
+        [target]="target(view.table.id)"
+        (guestDropped)="guestDropped.emit({ tableId: view.table.id, guestId: $event })"
+      >
+        <button
+          type="button"
+          class="wt-plan__table"
+          [style.width.px]="view.width"
+          [style.aspect-ratio]="view.aspect"
+          [style.transform]="'rotate(' + view.table.rotation + 'deg)'"
+          [attr.aria-label]="tableAria(view)"
+          [attr.aria-pressed]="selectedId() === view.table.id"
+          (pointerdown)="onPointerDown($event, view.table)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event, view.table)"
+          (pointercancel)="onPointerCancel()"
+          (keydown)="onKey($event, view.table)"
+        >
+          <span class="wt-plan__body" [attr.data-shape]="view.table.shape" aria-hidden="true"></span>
+          <span class="wt-plan__label" aria-hidden="true">
+            <span class="wt-plan__name">{{ view.table.name }}</span>
+            <span class="wt-plan__ratio">{{ view.table.seatedCount }}/{{ view.table.seats }}</span>
+          </span>
+          @for (seat of view.seats; track seat.index) {
+            <span
+              class="wt-plan__seat"
+              [class.is-filled]="seat.guest !== null"
+              [style.left.%]="seat.x"
+              [style.top.%]="seat.y"
+              [attr.title]="seat.guest?.displayName ?? ''"
+              aria-hidden="true"
+            >
+              @if (seat.guest; as guest) {
+                <span class="wt-plan__initials">{{ initials(guest) }}</span>
+              }
+            </span>
+          }
+        </button>
+      </div>
+    }
+    @if (ghost(); as copy) {
+      <div
+        class="wt-plan__item wt-plan__item--ghost"
+        [style.left.%]="copy.x"
+        [style.top.%]="copy.y"
+        aria-hidden="true"
+      >
+        <div
+          class="wt-plan__table"
+          [style.width.px]="copy.view.width"
+          [style.aspect-ratio]="copy.view.aspect"
+          [style.transform]="'rotate(' + copy.view.table.rotation + 'deg)'"
+        >
+          <span class="wt-plan__body" [attr.data-shape]="copy.view.table.shape"></span>
+          @for (seat of copy.view.seats; track seat.index) {
+            <span class="wt-plan__seat" [style.left.%]="seat.x" [style.top.%]="seat.y"></span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  <div class="wt-plan__bar">
+    <p class="wt-plan__hint-text">
+      @for (row of hintRows(); track row.id) {
+        <span class="wt-plan__hint-item">
+          @for (key of row.keys; track $index; let last = $last) {
+            <kbd class="wt-kbd wt-plan__kbd">{{ key }}</kbd>
+            @if (!last) {
+              <span class="wt-plan__plus" aria-hidden="true">+</span>
+            }
+          }
+          <span class="wt-plan__hint-desc">{{ row.description }}</span>
+        </span>
+      }
+    </p>
+    <button
+      #shortcutsButton
+      type="button"
+      class="wt-plan__shortcuts-btn"
+      [attr.aria-expanded]="shortcutsOpen() && !shortcutsClosing()"
+      aria-controls="wt-plan-shortcuts"
+      (click)="toggleShortcuts()"
+    >
+      <i class="pi pi-question-circle" aria-hidden="true"></i>
+      {{ ro.seating.plan.shortcutsToggle }}
+    </button>
+    @if (shortcutsOpen()) {
+      <div
+        #shortcutsPanel
+        id="wt-plan-shortcuts"
+        class="wt-plan__shortcuts"
+        [class.is-closing]="shortcutsClosing()"
+        role="group"
+        [attr.aria-label]="ro.seating.plan.shortcutsTitle"
+      >
+        <div class="wt-plan__shortcuts-head">
+          <span class="wt-plan__shortcuts-title">{{ ro.seating.plan.shortcutsTitle }}</span>
+          <button
+            type="button"
+            class="wt-plan__close"
+            [attr.aria-label]="ro.seating.plan.shortcutsClose"
+            (click)="closeFromButton()"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+        @for (row of shortcutRows(); track row.id) {
+          <p class="wt-plan__shortcut-row">
+            <span class="wt-plan__shortcut-keys">
+              @for (key of row.keys; track $index; let last = $last) {
+                <kbd class="wt-kbd wt-plan__kbd">{{ key }}</kbd>
+                @if (!last) {
+                  <span class="wt-plan__plus" aria-hidden="true">+</span>
+                }
+              }
+            </span>
+            <span class="wt-plan__shortcut-desc">{{ row.description }}</span>
+          </p>
+        }
+      </div>
+    }
+  </div>
+}

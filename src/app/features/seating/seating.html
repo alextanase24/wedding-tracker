@@ -1,0 +1,418 @@
+<section class="wt-seating wt-settings-enter">
+  <p class="wt-seating__sr" aria-live="polite" aria-atomic="true">{{ store.announcement() || liveText() }}</p>
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="wt-module__title">{{ ro.seating.title }}</h1>
+      <p class="wt-module__description">{{ ro.seating.description }}</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <div class="wt-segmented" role="group" [attr.aria-label]="ro.seating.mode.label">
+        <button
+          type="button"
+          class="wt-segmented__item"
+          [class.is-active]="mode() === 'tables'"
+          [attr.aria-pressed]="mode() === 'tables'"
+          (click)="setMode('tables')"
+        >
+          <i class="pi pi-th-large" aria-hidden="true"></i>
+          {{ ro.seating.mode.tables }}
+        </button>
+        <button
+          type="button"
+          class="wt-segmented__item"
+          [class.is-active]="mode() === 'plan'"
+          [attr.aria-pressed]="mode() === 'plan'"
+          (click)="setMode('plan')"
+        >
+          <i class="pi pi-map" aria-hidden="true"></i>
+          {{ ro.seating.mode.plan }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (store.error(); as message) {
+    <p class="wt-seating__error flex items-center gap-2" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (emptyEvent()) {
+    <p class="text-[var(--p-text-muted-color)]">{{ ro.seating.pickEvent }}</p>
+  } @else {
+    <div class="wt-seating__columns">
+      <aside
+        class="wt-seating__guests"
+        [class.is-collapsed]="!guestPanelOpen()"
+        wtDropTarget
+        [target]="guestPanelTarget"
+        (guestDropped)="onGuestDrop(guestPanelTarget, $event)"
+      >
+        <button
+          type="button"
+          class="wt-button wt-button--ghost wt-seating__guests-toggle"
+          [attr.aria-expanded]="guestPanelOpen()"
+          aria-controls="wt-seating-guest-body"
+          (click)="toggleGuestPanel()"
+        >
+          <i class="pi pi-users" aria-hidden="true"></i>
+          {{ ro.seating.guestList.searchLabel }}
+          <i class="pi" [class.pi-angle-down]="guestPanelOpen()" [class.pi-angle-up]="!guestPanelOpen()" aria-hidden="true"></i>
+        </button>
+
+        <div id="wt-seating-guest-body" class="wt-seating__guests-body">
+          <div class="wt-seating__search">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input
+              #search
+              type="search"
+              class="wt-seating__search-input"
+              [attr.aria-label]="ro.seating.guestList.searchLabel"
+              [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+              [placeholder]="ro.seating.guestList.searchPlaceholder"
+              [value]="store.search()"
+              (input)="registerSearch(search); onSearch(search.value)"
+            />
+          </div>
+
+          <div class="wt-segmented wt-segmented--block" role="group" [attr.aria-label]="ro.seating.guestList.searchLabel">
+            <button type="button" class="wt-segmented__item" [class.is-active]="store.segment() === 'all'" [attr.aria-pressed]="store.segment() === 'all'" (click)="setSegment('all')">{{ ro.seating.guestList.segmentAll }}</button>
+            <button type="button" class="wt-segmented__item" [class.is-active]="store.segment() === 'unseated'" [attr.aria-pressed]="store.segment() === 'unseated'" (click)="setSegment('unseated')">{{ ro.seating.guestList.segmentUnseated }}</button>
+            <button type="button" class="wt-segmented__item" [class.is-active]="store.segment() === 'seated'" [attr.aria-pressed]="store.segment() === 'seated'" (click)="setSegment('seated')">{{ ro.seating.guestList.segmentSeated }}</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" class="wt-button wt-button--ghost" [attr.aria-expanded]="filtersOpen()" aria-controls="wt-seating-filter-panel" (click)="toggleFilters()">
+              <i class="pi pi-sliders-h" aria-hidden="true"></i>
+              {{ ro.seating.guestList.filtersToggle }}
+            </button>
+            <span class="text-[0.85rem] text-[var(--p-text-muted-color)]">{{ counterLabel() }}</span>
+          </div>
+
+          <div id="wt-seating-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+            <div class="wt-filter-collapse__inner">
+            <div class="wt-seating__filter-panel" role="group" [attr.aria-label]="ro.seating.guestList.filtersToggle">
+              <wt-field [label]="ro.seating.guestList.statusLabel" forId="wt-seating-filter-status" variant="stacked">
+                <p-select
+                  [filter]="true"
+                  [resetFilterOnHide]="true"
+                  inputId="wt-seating-filter-status"
+                  fluid
+                  [options]="statusOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [placeholder]="ro.seating.guestList.allLabel"
+                  [showClear]="true"
+                  [ngModel]="store.statusFilter()"
+                  (ngModelChange)="onStatusFilter($event)"
+                ></p-select>
+              </wt-field>
+              <wt-field [label]="ro.seating.guestList.groupLabel" forId="wt-seating-filter-group" variant="stacked">
+                <p-select
+                  [filter]="true"
+                  [resetFilterOnHide]="true"
+                  inputId="wt-seating-filter-group"
+                  fluid
+                  [options]="groupOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [placeholder]="ro.seating.guestList.allLabel"
+                  [showClear]="true"
+                  [ngModel]="store.groupFilter()"
+                  (ngModelChange)="onGroupFilter($event)"
+                ></p-select>
+              </wt-field>
+            </div>
+            </div>
+          </div>
+
+          @if (loading() && guests().length === 0) {
+            <div class="wt-seating__skeleton" role="status" [attr.aria-label]="ro.seating.loading">
+              @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+              }
+            </div>
+          } @else if (guests().length === 0) {
+            <p class="py-4 text-center text-[var(--p-text-muted-color)]">{{ ro.seating.guestList.empty }}</p>
+          } @else {
+            <ul class="wt-seating__guest-list">
+              @for (guest of guests(); track trackGuest($index, guest)) {
+                <li
+                  class="wt-guest-row"
+                  [class.is-seated]="guest.assignment !== null"
+                  [class.is-declined]="isDeclined(guest)"
+                  wtDragGuest
+                  [guestId]="guest.id"
+                >
+                  <span class="wt-avatar" aria-hidden="true">{{ guestInitials(guest) }}</span>
+                  <span class="flex min-w-0 flex-col">
+                    <span class="truncate font-[560]">{{ guest.displayName }}</span>
+                    @if (guest.groupName) {
+                      <span class="truncate text-[0.8rem] text-[var(--p-text-muted-color)]">{{ guest.groupName }}</span>
+                    }
+                  </span>
+                  <span class="wt-chip wt-chip--status">{{ statusLabel(guest.statusCode) }}</span>
+                  @if (isDeclined(guest)) {
+                    <span class="col-span-2 text-[0.8rem] font-semibold text-[var(--p-red-500,#ef4444)]">{{ ro.seating.guestList.declined }}</span>
+                  }
+                  @if (guest.assignment) {
+                    <span class="col-span-2 text-[0.8rem] text-[var(--p-text-muted-color)]">{{ seatedInfo(guest) }}</span>
+                  }
+                  <span class="flex items-center gap-1">
+                    @if (selectedTable() && guest.assignment === null) {
+                      <button type="button" class="wt-button wt-button--text px-2 text-[0.85rem]" (click)="seatFirstFree(guest)">{{ ro.seating.guestList.seat }}</button>
+                    }
+                    <button type="button" class="wt-iconbtn h-8 w-8" [attr.aria-label]="ro.seating.guestList.seatGroup" (click)="$event.stopPropagation(); rowMenuEl.toggle($event); openRowMenu($event, guest)">
+                      <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-4">
+        <div class="flex flex-wrap gap-2">
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.tables }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.tablesCount ?? 0 }}</span>
+          </div>
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.seatsTotal }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.seatsTotal ?? 0 }}</span>
+          </div>
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.freeSeats }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.freeSeats ?? 0 }}</span>
+          </div>
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.seated }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.seated ?? 0 }}</span>
+          </div>
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.unseated }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.unseated ?? 0 }}</span>
+          </div>
+          <div class="wt-stat">
+            <span class="text-[0.78rem] text-[var(--p-text-muted-color)]">{{ ro.seating.stats.occupancy }}</span>
+            <span class="text-[1.15rem] font-[680]">{{ summary()?.occupancyPercent ?? 0 }}%</span>
+          </div>
+          @if (summary(); as s) {
+            @if (s.missingSeats > 0) {
+              <div class="wt-stat wt-stat--warn">
+                <span class="text-[0.78rem]">{{ ro.seating.stats.missingSeats.replace('{N}', s.missingSeats) }}</span>
+              </div>
+            }
+            @if (s.declinedSeated > 0) {
+              <div class="wt-stat wt-stat--warn">
+                <span class="text-[0.78rem]">{{ ro.seating.stats.declinedSeated.replace('{N}', s.declinedSeated) }}</span>
+              </div>
+            }
+          }
+        </div>
+
+        @if (mode() === 'plan') {
+          <app-seating-plan
+            [tables]="tables()"
+            [guests]="store.allGuests()"
+            [selectedId]="selectedTable()?.id ?? null"
+            [loading]="loading()"
+            (selectTable)="selectTable($event)"
+            (configureRequested)="configureFromPlan($event)"
+            (deleteRequested)="deleteTable($event)"
+            (createRequested)="openCreate()"
+            (guestDropped)="onPlanGuestDrop($event)"
+            (moved)="onPlanMoved($event)"
+            (duplicated)="onPlanDuplicated($event)"
+          />
+        } @else if (loading() && !hasTables()) {
+          <div class="flex flex-wrap gap-2" role="status" [attr.aria-label]="ro.seating.loading">
+            @for (card of [1, 2, 3]; track card) {
+              <p-skeleton [width]="'11rem'" height="5rem"></p-skeleton>
+            }
+          </div>
+        } @else if (!hasTables()) {
+          <div class="wt-seating__empty-state">
+            <i class="pi pi-th-large text-[1.8rem] text-[var(--p-primary-color)]" aria-hidden="true"></i>
+            <h2 class="text-[1.1rem] font-[650]">{{ ro.seating.noTablesTitle }}</h2>
+            <p class="max-w-[40ch] text-[var(--p-text-muted-color)]">{{ ro.seating.noTablesText }}</p>
+            <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              {{ ro.seating.addFirstTable }}
+            </button>
+          </div>
+        } @else {
+          <div
+            #cardsBand
+            class="flex flex-wrap content-start gap-2 overflow-y-auto overscroll-contain border border-transparent p-4 rounded-[var(--p-border-radius-lg)]"
+            role="list"
+            tabindex="0"
+            [attr.aria-label]="ro.seating.stats.tables"
+          >
+            @for (table of tables(); track table.id) {
+              <button
+                type="button"
+                class="wt-table-card"
+                [class.is-active]="selectedTable()?.id === table.id"
+                [attr.aria-pressed]="selectedTable()?.id === table.id"
+                wtDropTarget
+                [target]="tableTarget(table.id)"
+                (guestDropped)="onGuestDrop(tableTarget(table.id), $event)"
+                (click)="selectTable(table.id)"
+              >
+                <span class="flex items-center gap-1.5">
+                  <i [class]="shapeIcon(table.shape)" aria-hidden="true"></i>
+                  <span class="text-[0.75rem] uppercase tracking-[0.04em] text-[var(--p-text-muted-color)]">{{ shapeLabel(table.shape) }}</span>
+                  @if (table.declinedSeated > 0) {
+                    <span class="ml-auto text-[var(--p-yellow-500,#f59e0b)]" [attr.aria-label]="ro.seating.card.declined">
+                      <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    </span>
+                  }
+                </span>
+                <span class="truncate font-[650]">{{ table.name }}</span>
+                <span class="text-[0.85rem] text-[var(--p-text-muted-color)]">{{ ratio(table) }}</span>
+                <span class="wt-table-card__bar" role="progressbar" [attr.aria-valuenow]="tablePercent(table)" [attr.aria-valuemin]="0" [attr.aria-valuemax]="100" [attr.aria-label]="table.name">
+                  <span class="wt-table-card__fill" [style.width.%]="tablePercent(table)"></span>
+                </span>
+                <span class="text-[0.75rem] text-[var(--p-text-muted-color)]">{{ tablePercent(table) }}%</span>
+              </button>
+            }
+            <button type="button" class="wt-table-card wt-table-card--add" (click)="openCreate()">
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              <span>{{ ro.seating.card.add }}</span>
+            </button>
+          </div>
+
+          <div class="wt-seating__editor">
+            @if (selectedTable(); as table) {
+              <header class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex min-w-0 flex-col gap-1">
+                  <h2 class="text-[1.15rem] font-[680]">{{ table.name }}</h2>
+                  <span class="flex items-center gap-1.5 text-[0.85rem] text-[var(--p-text-muted-color)]">
+                    <i [class]="shapeIcon(table.shape)" aria-hidden="true"></i>
+                    {{ shapeLabel(table.shape) }} · {{ ratio(table) }}
+                  </span>
+                  @if (composition(table); as comp) {
+                    <span class="text-[0.85rem] text-[var(--p-text-muted-color)]">{{ comp }}</span>
+                  }
+                  <span class="flex flex-wrap gap-1">
+                    @for (name of groupNames(table).slice(0, 3); track name) {
+                      <span class="wt-chip">{{ name }}</span>
+                    }
+                    @if (groupNames(table).length > 3) {
+                      <span class="wt-chip">{{ ro.seating.editor.groupMore.replace('{N}', groupNames(table).length - 3) }}</span>
+                    }
+                  </span>
+                </div>
+                <div class="flex shrink-0 gap-2">
+                  <button type="button" class="wt-button wt-button--ghost" (click)="resetLayout(table)">
+                    <i class="pi pi-sync" aria-hidden="true"></i>
+                    {{ ro.seating.editor.resetLayout }}
+                  </button>
+                  <button type="button" class="wt-button wt-button--ghost" (click)="openConfigure(table)">
+                    <i class="pi pi-sliders-h" aria-hidden="true"></i>
+                    {{ ro.seating.editor.configure }}
+                  </button>
+                  <button type="button" class="wt-button wt-button--danger" (click)="deleteTable(table)">
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                    {{ ro.seating.editor.delete }}
+                  </button>
+                </div>
+              </header>
+
+              <div class="wt-seating__stage-wrap">
+                <div
+                  class="wt-seating__stage"
+                  [style.min-width.px]="stageMinWidth()"
+                  [style.aspect-ratio]="layout()?.body.aspectRatio"
+                  wtDropTarget
+                  [target]="seatTarget(table.id, -1)"
+                  (seatMoved)="onSeatMove(table, $event.seatIndex, $event.x, $event.y)"
+                  (seatOver)="onSeatOver($event)"
+                  (seatLeave)="onSeatLeave()"
+                >
+                  <div class="wt-seating__table-body" [attr.data-shape]="table.shape"></div>
+                  @if (seatPreview(); as preview) {
+                    <svg
+                      class="wt-seating__track"
+                      style="position:absolute;inset:0;width:100%;height:100%"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      fill="none"
+                      stroke="var(--p-primary-color)"
+                      stroke-opacity="0.55"
+                      stroke-width="1.5"
+                      stroke-dasharray="4 3"
+                      pointer-events="none"
+                      aria-hidden="true"
+                    >
+                      @if (preview.track.kind === 'ring') {
+                        @if (table.shape === 'oval') {
+                          <ellipse cx="50" cy="50" rx="45" ry="28" vector-effect="non-scaling-stroke"></ellipse>
+                        } @else {
+                          <circle cx="50" cy="50" r="40" vector-effect="non-scaling-stroke"></circle>
+                        }
+                      } @else if (preview.track.orientation === 'horizontal') {
+                        <line x1="0" [attr.y1]="preview.track.position" x2="100" [attr.y2]="preview.track.position" vector-effect="non-scaling-stroke"></line>
+                      } @else {
+                        <line [attr.x1]="preview.track.position" y1="0" [attr.x2]="preview.track.position" y2="100" vector-effect="non-scaling-stroke"></line>
+                      }
+                    </svg>
+                  }
+                  @for (seat of drawnSeats(); track trackSeat($index, seat)) {
+                    <button
+                      type="button"
+                      class="wt-seat"
+                      [class.is-filled]="seat.guest !== null"
+                      [style.left.%]="seat.x"
+                      [style.top.%]="seat.y"
+                      [attr.aria-label]="seat.guest === null ? freeSeatAria(table, seat.index) : occupiedSeatAria(table, seat)"
+                      [pTooltip]="seat.guest === null ? '' : seatTooltip(seat)"
+                      [showOnFocus]="true"
+                      tooltipPosition="top"
+                      wtDragGuest
+                      [guestId]="seat.guest?.id ?? null"
+                      [seatIndex]="seat.guest === null ? seat.index : null"
+                      wtDropTarget
+                      [target]="seatTarget(table.id, seat.index)"
+                      (guestDropped)="onGuestDrop(seatTarget(table.id, seat.index), $event)"
+                      (click)="onSeatClick($event, table, seat)"
+                      (keydown)="onSeatKey($event, table, seat)"
+                    >
+                      @if (seat.guest === null) {
+                        <i class="pi pi-plus" aria-hidden="true"></i>
+                      } @else {
+                        <span class="wt-seat__initials">{{ initials(seat) }}</span>
+                      }
+                    </button>
+                  }
+                  @if (seatPreview(); as preview) {
+                    <span
+                      class="wt-seat wt-seat--ghost"
+                      aria-hidden="true"
+                      style="border-color:var(--p-primary-color);color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 12%,transparent);pointer-events:none"
+                      [style.left.%]="preview.x"
+                      [style.top.%]="preview.y"
+                    >{{ preview.seatIndex + 1 }}</span>
+                  }
+                </div>
+                <p class="wt-seating__stage-hint">{{ ro.seating.seat.moveHint }}@if (seatAxis(); as track) {<span class="wt-chip wt-chip--status"> · {{ axisLabel(track) }}</span>}</p>
+              </div>
+            } @else {
+              <div class="wt-seating__editor-empty">
+                <i class="pi pi-th-large" aria-hidden="true"></i>
+                <p>{{ ro.seating.editor.selectEmpty }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>
+
+<p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+<p-menu #seatMenuEl [model]="seatMenu()" [popup]="true" appendTo="body"></p-menu>

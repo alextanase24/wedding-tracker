@@ -1,0 +1,85 @@
+<div class="wt-nomd">
+  @if (error(); as message) {
+    <p class="wt-nomd__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field variant="stacked" [label]="ro.settings.nomenclature.labelField" forId="wt-nomd-label">
+    <input
+      id="wt-nomd-label"
+      type="text"
+      class="wt-input"
+      pInputText
+      maxlength="80"
+      [ngModel]="label()"
+      [attr.aria-invalid]="labelError() !== ''"
+      [attr.aria-describedby]="labelError() ? 'wt-nomd-label-error' : null"
+      (ngModelChange)="onLabelInput($event)"
+    />
+  </wt-field>
+  @if (labelError(); as message) {
+    <p id="wt-nomd-label-error" class="wt-nomd__field-error" role="alert">{{ message }}</p>
+  }
+
+  @if (editing) {
+    <p class="wt-nomd__code">
+      <span>{{ ro.settings.nomenclature.codeLabel }}:</span>
+      <code>{{ data.value?.code }}</code>
+    </p>
+  }
+
+  <div class="wt-nomd__color">
+    <span class="wt-nomd__color-label" id="wt-nomd-color-label">
+      {{ ro.settings.nomenclature.colorField }}
+    </span>
+    <div class="wt-swatches" role="group" aria-labelledby="wt-nomd-color-label">
+      @for (hex of presets; track hex) {
+        <button
+          type="button"
+          class="wt-swatch"
+          [class.is-active]="color() === hex"
+          [attr.aria-label]="hex"
+          [attr.aria-pressed]="color() === hex"
+          [style.background]="hex"
+          (click)="pickColor(hex)"
+        ></button>
+      }
+      <span class="wt-swatch wt-swatch--custom" [class.is-active]="isCustom()">
+        <input
+          type="color"
+          [value]="color() || '#7c3aed'"
+          [attr.aria-label]="ro.settings.nomenclature.hexLabel"
+          (input)="onCustomColor($event)"
+        />
+      </span>
+    </div>
+
+    <div class="wt-nomd__hex">
+      <input
+        type="text"
+        class="wt-input"
+        pInputText
+        spellcheck="false"
+        placeholder="#7c3aed"
+        [value]="hexDraft()"
+        [attr.aria-label]="ro.settings.nomenclature.hexLabel"
+        [attr.aria-invalid]="colorError() !== ''"
+        [attr.aria-describedby]="colorError() ? 'wt-nomd-color-error' : null"
+        (input)="onHexInputEvent($event)"
+      />
+      <span
+        class="wt-nomd__preview"
+        [style.background]="color() || 'var(--p-primary-color)'"
+        [style.color]="previewFg()"
+      >
+        {{ label().trim() || ro.settings.nomenclature.previewFallback }}
+      </span>
+    </div>
+    @if (colorError(); as message) {
+      <p id="wt-nomd-color-error" class="wt-nomd__field-error" role="alert">{{ message }}</p>
+    }
+    <p class="wt-nomd__hint">{{ ro.settings.nomenclature.previewHint }}</p>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<div class="wt-vendor-detail">
+  <header class="wt-vendor-detail__head">
+    @if (typeLabel; as label) {
+      <span
+        class="wt-vendors__tag"
+        [style.--tag-color]="store.typeColor(vendor.vendorTypeId)"
+      >{{ label }}</span>
+    }
+    <div class="wt-vendor-detail__contact">
+      @if (vendor.phone; as phone) {
+        <a class="wt-vendor-detail__link" [attr.href]="'tel:' + phone">
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          {{ phone }}
+        </a>
+      }
+      @if (vendor.email; as email) {
+        <a class="wt-vendor-detail__link" [attr.href]="'mailto:' + email">
+          <i class="pi pi-envelope" aria-hidden="true"></i>
+          {{ email }}
+        </a>
+      }
+    </div>
+  </header>
+
+  <section class="wt-vendor-detail__section">
+    <h3 class="wt-vendor-detail__section-title">{{ ro.vendors.detailNotes }}</h3>
+    @if (vendor.notes; as notes) {
+      <p class="wt-vendor-detail__notes">{{ notes }}</p>
+    } @else {
+      <p class="wt-vendor-detail__muted">—</p>
+    }
+  </section>
+
+  <section class="wt-vendor-detail__section">
+    <div class="wt-vendor-detail__section-head">
+      <h3 class="wt-vendor-detail__section-title">{{ ro.vendors.detailExpenses }}</h3>
+      <button type="button" class="wt-button wt-button--primary" (click)="addExpense()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.vendors.addExpense }}
+      </button>
+    </div>
+
+    @if (store.detailError(); as message) {
+      <p class="wt-vendors__error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        {{ message }}
+      </p>
+    }
+
+    @if (rows().length > 0) {
+      <div class="wt-vendor-detail__totals" role="group" [attr.aria-label]="ro.vendors.detailExpenses">
+        <div class="wt-vendor-detail__total">
+          <span class="wt-vendor-detail__total-label">{{ ro.budget.totalsEstimated }}</span>
+          <span class="wt-vendor-detail__total-value">{{ totalsView().estimatedText }}</span>
+        </div>
+        <div class="wt-vendor-detail__total">
+          <span class="wt-vendor-detail__total-label">{{ ro.budget.totalsActual }}</span>
+          <span class="wt-vendor-detail__total-value">{{ totalsView().actualText }}</span>
+        </div>
+        <div class="wt-vendor-detail__total">
+          <span class="wt-vendor-detail__total-label">{{ ro.budget.totalsPaid }}</span>
+          <span class="wt-vendor-detail__total-value">{{ totalsView().paidText }}</span>
+        </div>
+        <div class="wt-vendor-detail__total wt-vendor-detail__total--accent">
+          <span class="wt-vendor-detail__total-label">{{ ro.budget.totalsRemaining }}</span>
+          <span class="wt-vendor-detail__total-value">{{ totalsView().remainingText }}</span>
+        </div>
+        <p class="wt-vendor-detail__totals-caption">{{ ro.budget.totalsCaption }}</p>
+      </div>
+
+      <div class="wt-vendor-detail__list">
+        @for (row of rows(); track row.expense.id) {
+          <button
+            type="button"
+            class="wt-vendor-detail__row"
+            [attr.aria-label]="row.expense.title"
+            (click)="openPayments(row.expense)"
+          >
+            <span class="wt-vendor-detail__row-main">
+              <span class="wt-vendor-detail__row-title">{{ row.expense.title }}</span>
+              <span class="wt-vendor-detail__row-meta">
+                <span>{{ row.categoryText }}</span>
+                <span class="wt-vendor-detail__dot" aria-hidden="true">·</span>
+                <span>{{ row.eventText }}</span>
+              </span>
+            </span>
+            <span class="wt-vendor-detail__row-sums">
+              <span class="wt-vendor-detail__sum">
+                <span class="wt-vendor-detail__sum-label">{{ ro.budget.colActual }}</span>
+                <span>{{ row.actualText }}</span>
+              </span>
+              <span class="wt-vendor-detail__sum">
+                <span class="wt-vendor-detail__sum-label">{{ ro.budget.colPaid }}</span>
+                <span>{{ row.paidText }}</span>
+              </span>
+              <span class="wt-vendor-detail__sum wt-vendor-detail__sum--accent">
+                <span class="wt-vendor-detail__sum-label">{{ ro.budget.colRemaining }}</span>
+                <span>{{ row.remainingText }}</span>
+              </span>
+            </span>
+            <span class="wt-vendor-detail__row-status">
+              <p-tag [value]="row.statusText" [severity]="row.expense.paymentStatus === 'paid' ? 'success' : row.expense.paymentStatus === 'partial' ? 'warn' : 'danger'"></p-tag>
+              @if (row.expense.overdue) {
+                <span class="wt-vendor-detail__overdue">
+                  <i class="pi pi-bell" aria-hidden="true"></i>
+                  {{ ro.vendors.overdue }}
+                </span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+    } @else if (store.detailLoading()) {
+      <p class="wt-vendor-detail__loading" role="status">{{ ro.vendors.loading }}</p>
+    } @else {
+      <div class="wt-vendor-detail__empty">
+        <i class="pi pi-inbox wt-vendor-detail__empty-icon" aria-hidden="true"></i>
+        <p class="wt-vendor-detail__empty-text">{{ ro.vendors.emptyExpenses }}</p>
+        <button type="button" class="wt-button wt-button--primary" (click)="addExpense()">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ ro.vendors.addExpense }}
+        </button>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,190 @@
+<section class="wt-vendors">
+  <header class="wt-vendors__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.vendors.title }}</h1>
+      <p class="wt-module__description">{{ ro.vendors.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-vendors__new"
+      [attr.aria-label]="ro.vendors.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.vendors.addButton }}
+    </button>
+  </header>
+
+  @if (hasRows()) {
+    <div class="wt-vendors__search">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-vendors__search-input"
+        [attr.aria-label]="ro.vendors.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.vendors.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+  }
+
+  @if (store.error(); as message) {
+    <p class="wt-vendors__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-vendors__toolbar flex flex-wrap items-center gap-2">
+      <button type="button" class="wt-button wt-button--ghost" (click)="refresh()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.vendors.refreshButton }}
+      </button>
+      <div class="wt-vendors__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-vendors-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-vendors-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-vendors__skeleton" role="status" [attr.aria-label]="ro.vendors.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-vendors__empty">
+      <i class="pi pi-briefcase wt-vendors__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-vendors__empty-title">{{ ro.vendors.emptyTitle }}</h2>
+      <p class="wt-vendors__empty-text">{{ ro.vendors.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.vendors.emptyCta }}
+      </button>
+    </div>
+  } @else if (hasNoMatches()) {
+    <p class="wt-vendors__no-matches">{{ ro.vendors.searchPlaceholder }}</p>
+  } @else {
+    <div class="wt-vendors__table-wrap wt-vendors__table-wrap--cards">
+      <p-table
+        [value]="pagedRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+      >
+        <ng-template #caption>
+          <caption class="wt-vendors__caption">{{ ro.vendors.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">{{ ro.vendors.colName }}</th>
+            <th scope="col">{{ ro.vendors.colType }}</th>
+            <th scope="col">{{ ro.vendors.colPhone }}</th>
+            <th scope="col">{{ ro.vendors.colEmail }}</th>
+            <th scope="col" class="wt-vendors__col-money">{{ ro.vendors.colExpenses }}</th>
+            <th scope="col" class="wt-vendors__col-money">{{ ro.vendors.colActual }}</th>
+            <th scope="col" class="wt-vendors__col-money">{{ ro.vendors.colPaid }}</th>
+            <th scope="col" class="wt-vendors__col-money">{{ ro.vendors.colRemaining }}</th>
+            <th scope="col"><span class="wt-vendors__sr">{{ ro.vendors.rowMenu }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          <tr
+            class="wt-vendors__row cursor-pointer"
+            (click)="openDetail(entry)"
+          >
+            <td class="wt-vendors__col-name" [attr.data-label]="ro.vendors.colName">
+              <span class="wt-vendors__name">{{ entry.vendor.name }}</span>
+            </td>
+            <td [attr.data-label]="ro.vendors.colType">
+              @if (store.typeLabel(entry.vendor.vendorTypeId); as typeLabel) {
+                <span
+                  class="wt-vendors__tag"
+                  [style.--tag-color]="store.typeColor(entry.vendor.vendorTypeId)"
+                >{{ typeLabel }}</span>
+              } @else {
+                <span class="wt-vendors__muted">—</span>
+              }
+            </td>
+            <td [attr.data-label]="ro.vendors.colPhone">
+              @if (entry.vendor.phone; as phone) {
+                <span>{{ phone }}</span>
+              } @else {
+                <span class="wt-vendors__muted">—</span>
+              }
+            </td>
+            <td [attr.data-label]="ro.vendors.colEmail">
+              @if (entry.vendor.email; as email) {
+                <span>{{ email }}</span>
+              } @else {
+                <span class="wt-vendors__muted">—</span>
+              }
+            </td>
+            <td class="wt-vendors__col-money" [attr.data-label]="ro.vendors.colExpenses">
+              {{ expenseCountLabel(entry.liveExpenseCount) }}
+            </td>
+            <td class="wt-vendors__col-money wt-vendors__col-actual" [attr.data-label]="ro.vendors.colActual">
+              {{ entry.actualText }}
+            </td>
+            <td class="wt-vendors__col-money" [attr.data-label]="ro.vendors.colPaid">
+              {{ entry.paidText }}
+            </td>
+            <td class="wt-vendors__col-money" [attr.data-label]="ro.vendors.colRemaining">
+              {{ entry.remainingText }}
+            </td>
+            <td class="wt-vendors__col-actions" (click)="$event.stopPropagation()">
+              <button
+                type="button"
+                class="wt-iconbtn"
+                [attr.aria-label]="ro.vendors.openButton"
+                [pTooltip]="ro.vendors.openButton"
+                tooltipPosition="left"
+                (click)="openDetail(entry)"
+              >
+                <i class="pi pi-external-link" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="wt-iconbtn"
+                [attr.aria-label]="ro.vendors.rowMenu"
+                [pTooltip]="ro.tooltips.rowActions"
+                tooltipPosition="left"
+                (click)="rowMenuEl.toggle($event); openRowMenu($event, entry)"
+              >
+                <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-vendors__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-vendors__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+
+  <p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+</section>

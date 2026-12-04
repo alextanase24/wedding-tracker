@@ -1,0 +1,253 @@
+<section class="wt-menu">
+  <header class="wt-menu__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.menu.title }}</h1>
+      <p class="wt-module__description">{{ ro.menu.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.menu.addButton }}
+    </button>
+  </header>
+
+  @if (selectedEvent(); as current) {
+    <p class="wt-menu__event">
+      <i class="pi pi-calendar" aria-hidden="true"></i>
+      <span class="wt-menu__event-name">{{ current.name }}</span>
+      @if (eventDateText(current)) {
+        <span class="wt-menu__event-date">{{ eventDateText(current) }}</span>
+      }
+    </p>
+  }
+
+  @if (eventContext.selectedId() === null) {
+    <div class="wt-menu__pick">
+      <i class="pi pi-book wt-menu__pick-icon" aria-hidden="true"></i>
+      <h2 class="wt-menu__empty-title">{{ ro.menu.pickTitle }}</h2>
+      <p class="wt-menu__empty-text">{{ ro.menu.pickDescription }}</p>
+      <wt-event-select
+        [events]="eventContext.events()"
+        [allowAll]="false"
+        [selectedId]="eventContext.selectedId()"
+        (selectedIdChange)="onPick($event)"
+      />
+    </div>
+  } @else if (store.loading() && store.items().length === 0) {
+    <div class="wt-menu__skeleton" role="status" [attr.aria-label]="ro.menu.loading">
+      @for (line of [1, 2, 3, 4, 5]; track line) {
+        <p-skeleton [width]="'100%'" height="3.6rem"></p-skeleton>
+      }
+    </div>
+  } @else {
+    <div
+      class="wt-segmented wt-segmented--block wt-menu__basis"
+      role="group"
+      [attr.aria-label]="ro.menu.basisLabel"
+    >
+      <button
+        type="button"
+        class="wt-segmented__item"
+        [class.is-active]="store.basis() === 'confirmed'"
+        [attr.aria-pressed]="store.basis() === 'confirmed'"
+        (click)="onBasis('confirmed')"
+      >
+        {{ ro.menu.basisConfirmed }}
+      </button>
+      <button
+        type="button"
+        class="wt-segmented__item"
+        [class.is-active]="store.basis() === 'not_declined'"
+        [attr.aria-pressed]="store.basis() === 'not_declined'"
+        (click)="onBasis('not_declined')"
+      >
+        {{ ro.menu.basisNotDeclined }}
+      </button>
+    </div>
+
+    <section class="wt-menu__summary" [attr.aria-label]="ro.menu.summaryLabel">
+      <div class="wt-menu__summary-item">
+        <span class="wt-menu__summary-label">{{ ro.menu.headcountLabel }}</span>
+        <span class="wt-menu__summary-value">
+          {{ store.summary().headcount.all }}
+          <span class="wt-menu__summary-note">
+            {{ ro.menu.adultsCount.replace('{N}', store.summary().headcount.adults) }},
+            {{ ro.menu.childrenCount.replace('{N}', store.summary().headcount.children) }}
+          </span>
+        </span>
+      </div>
+      <div class="wt-menu__summary-item">
+        <span class="wt-menu__summary-label">{{ ro.menu.totalCostLabel }}</span>
+        <span class="wt-menu__summary-value">{{ store.summary().totalCostText }}</span>
+      </div>
+      <div class="wt-menu__summary-item">
+        <span class="wt-menu__summary-label">{{ ro.menu.costPerPersonLabel }}</span>
+        <span class="wt-menu__summary-value">{{ store.summary().costPerPersonText }}</span>
+      </div>
+      @if (store.summary().tagCounts.length > 0) {
+        <div class="wt-menu__summary-tags">
+          @for (tag of store.summary().tagCounts; track tag.tagId) {
+            <span class="wt-guests__dietary-chip">
+              {{ tag.tagLabel }}: {{ tag.guests }}
+            </span>
+          }
+        </div>
+      }
+      @if (store.summary().warnings.length > 0) {
+        <ul class="wt-menu__warnings">
+          @for (warning of store.summary().warnings; track warning.tagId) {
+            <li class="wt-menu__warning">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              <span>
+                {{ ro.menu.coverageWarning.replace('{tag}', warning.tagLabel).replace('{N}', warning.guests) }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <div
+      class="wt-segmented wt-segmented--block wt-menu__sections"
+      role="group"
+      [attr.aria-label]="ro.menu.sectionsLabel"
+    >
+      <button
+        type="button"
+        class="wt-segmented__item"
+        [class.is-active]="store.section() === 'food'"
+        [attr.aria-pressed]="store.section() === 'food'"
+        (click)="onSection('food')"
+      >
+        {{ ro.menu.sectionFood }}
+      </button>
+      <button
+        type="button"
+        class="wt-segmented__item"
+        [class.is-active]="store.section() === 'drink'"
+        [attr.aria-pressed]="store.section() === 'drink'"
+        (click)="onSection('drink')"
+      >
+        {{ ro.menu.sectionDrink }}
+      </button>
+    </div>
+
+    @if (store.groupedView().length === 0) {
+      <div class="wt-menu__empty">
+        <i class="pi pi-book wt-menu__empty-icon" aria-hidden="true"></i>
+        <h2 class="wt-menu__empty-title">{{ ro.menu.emptyTitle }}</h2>
+        <p class="wt-menu__empty-text">{{ ro.menu.emptyText }}</p>
+        <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          {{ ro.menu.emptyCta }}
+        </button>
+      </div>
+    } @else {
+      <div class="wt-menu__groups">
+        @for (group of store.groupedView(); track group.typeId ?? 'rest') {
+          <section class="wt-menu__group">
+            @if (group.typeId !== null) {
+              <h2 class="wt-menu__group-title">{{ group.name }}</h2>
+            }
+            <div
+              class="wt-menu__list"
+              cdkDropList
+              wtDragReorder
+              [ids]="store.itemIds()"
+              [announceTemplate]="ro.menu.cardLabel"
+              (itemMoved)="onItemMoved($event)"
+            >
+              @for (row of group.rows; track row.item.id) {
+                <article
+                  class="wt-menu__row"
+                  [attr.data-item-id]="row.item.id"
+                  tabindex="0"
+                  [attr.aria-label]="ro.menu.cardLabel.replace('{TITLE}', row.item.name).replace('{N}', store.itemIds().indexOf(row.item.id) + 1).replace('{M}', store.itemIds().length)"
+                >
+                  <div class="wt-menu__row-main">
+                    <span class="wt-menu__row-name">{{ row.item.name }}</span>
+                    @if (row.tagLabels.length > 0) {
+                      <div class="wt-menu__row-tags">
+                        @for (tag of row.tagLabels.slice(0, 2); track tag) {
+                          <span class="wt-guests__dietary-chip">{{ tag }}</span>
+                        }
+                        @if (row.tagLabels.length > 2) {
+                          <span
+                            class="wt-guests__dietary-chip wt-guests__dietary-more"
+                            [attr.aria-label]="ro.guests.dietaryMore.replace('{N}', row.tagLabels.length - 2)"
+                            [pTooltip]="row.tagLabels.slice(2).join(', ')"
+                            tooltipPosition="bottom"
+                          >+{{ row.tagLabels.length - 2 }}</span>
+                        }
+                      </div>
+                    }
+                    @if (row.item.description; as description) {
+                      <span class="wt-menu__row-description">{{ description }}</span>
+                    }
+                    @if (appliesLabel(row); as applies) {
+                      <span class="wt-menu__row-applies">{{ applies }}</span>
+                    }
+                  </div>
+                  <dl class="wt-menu__row-figures">
+                    <div>
+                      <dt>{{ ro.menu.qtyShort }}</dt>
+                      <dd>{{ qtyText(row) || '—' }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ ro.menu.priceShort }}</dt>
+                      <dd>{{ row.priceText || '—' }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ ro.menu.totalQtyShort }}</dt>
+                      <dd>{{ row.totalQtyText || '—' }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ ro.menu.totalCostShort }}</dt>
+                      <dd>{{ row.totalCostText || '—' }}</dd>
+                    </div>
+                  </dl>
+                  <div class="wt-menu__row-actions">
+                    <button
+                      type="button"
+                      class="wt-iconbtn"
+                      [attr.aria-label]="ro.menu.moveUp"
+                      [disabled]="store.itemIds().indexOf(row.item.id) === 0"
+                      (click)="moveUp(row.item)"
+                    >
+                      <i class="pi pi-arrow-up" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="wt-iconbtn"
+                      [attr.aria-label]="ro.menu.moveDown"
+                      [disabled]="store.itemIds().indexOf(row.item.id) === store.itemIds().length - 1"
+                      (click)="moveDown(row.item)"
+                    >
+                      <i class="pi pi-arrow-down" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="wt-iconbtn"
+                      [attr.aria-label]="ro.menu.rowMenu"
+                      [pTooltip]="ro.tooltips.rowActions"
+                      tooltipPosition="left"
+                      (click)="openRowMenu($event, row.item)"
+                    >
+                      <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+
+    <p-menu #menu [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+  }
+</section>

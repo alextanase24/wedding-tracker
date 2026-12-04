@@ -1,0 +1,347 @@
+<section class="wt-tasks">
+  <header class="wt-tasks__head wt-row--head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.tasks.title }}</h1>
+      <p class="wt-module__description">{{ ro.tasks.description }}</p>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-tasks__new"
+      [attr.aria-label]="ro.tasks.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.tasks.addButton }}
+    </button>
+  </header>
+
+  @if (store.summary(); as summary) {
+    <div class="wt-tasks__progress">
+      <div class="wt-tasks__progress-text">
+        <span class="wt-tasks__progress-label">{{ progressText() }}</span>
+        <span class="wt-tasks__progress-value">{{ progressPercent() }}%</span>
+      </div>
+      <div
+        class="wt-tasks__progress-track"
+        role="progressbar"
+        [attr.aria-valuemin]="0"
+        [attr.aria-valuemax]="100"
+        [attr.aria-valuenow]="progressPercent()"
+        [attr.aria-valuetext]="progressText()"
+        [attr.aria-label]="ro.tasks.progressLabel"
+      >
+        <span class="wt-tasks__progress-fill" [style.width.%]="progressPercent()"></span>
+      </div>
+    </div>
+  }
+
+  <div class="wt-tasks__filters wt-row">
+    <div class="wt-tasks__search wt-row wt-row-pad">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        #search
+        type="search"
+        class="wt-tasks__search-input"
+        [attr.aria-label]="ro.tasks.searchLabel"
+        [attr.aria-keyshortcuts]="searchKeyshortcuts()"
+        [placeholder]="ro.tasks.searchPlaceholder"
+        [value]="searchText() ?? ''"
+        (input)="registerSearch(search); onSearch(search.value)"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="wt-button wt-button--ghost wt-tasks__filters-toggle"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="wt-tasks-filter-panel"
+      (click)="toggleFilters()"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i>
+      {{ ro.tasks.filtersToggle }}
+      @if (activeFilterCount() > 0) {
+        <span class="wt-tasks__filter-count">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    @if (activeFilterCount() > 0 || searchText()) {
+      <button
+        type="button"
+        class="wt-button wt-button--ghost wt-tasks__clear"
+        (click)="clearFilters()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+        {{ ro.tasks.clearFilters }}
+      </button>
+    }
+  </div>
+
+  <div id="wt-tasks-filter-panel" class="wt-filter-collapse" [class.is-open]="filtersOpen()">
+    <div class="wt-filter-collapse__inner">
+      <div
+        class="wt-tasks__filter-panel"
+        role="group"
+        [attr.aria-label]="ro.tasks.filtersLabel"
+      >
+      <wt-field [label]="ro.tasks.groupingLabel" forId="wt-grouping" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-grouping"
+          fluid
+          [options]="groupingOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="store.grouping()"
+          (ngModelChange)="onGrouping($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.tasks.categoryLabel" forId="wt-filter-category" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-category"
+          fluid
+          [options]="categoryOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.tasks.allLabel"
+          [showClear]="true"
+          [ngModel]="store.categoryFilter()"
+          (ngModelChange)="onCategoryFilter($event)"
+        ></p-select>
+      </wt-field>
+      <wt-field [label]="ro.tasks.statusLabel" forId="wt-filter-status" variant="stacked">
+        <p-select
+          [filter]="true"
+          [resetFilterOnHide]="true"
+          inputId="wt-filter-status"
+          fluid
+          [options]="statusOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="store.status()"
+          (ngModelChange)="onStatusFilter($event)"
+        ></p-select>
+      </wt-field>
+      <label class="wt-tasks__overdue">
+        <p-checkbox
+          [binary]="true"
+          [ngModel]="store.onlyOverdue()"
+          (ngModelChange)="onOnlyOverdue($event)"
+          [inputId]="'wt-filter-overdue'"
+          [ariaLabel]="ro.tasks.onlyOverdueLabel"
+        ></p-checkbox>
+        <span>{{ ro.tasks.onlyOverdueLabel }}</span>
+      </label>
+      </div>
+    </div>
+  </div>
+
+  @if (store.error(); as message) {
+    <p class="wt-tasks__error wt-row wt-row-pad" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  @if (hasRows()) {
+    <div class="wt-tasks__toolbar flex flex-wrap items-center gap-2">
+      <button type="button" class="wt-button wt-button--ghost" (click)="refresh()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        {{ ro.tasks.refreshButton }}
+      </button>
+      <span class="wt-toolbar-divider self-stretch w-px" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tasks.bulkDoneAria"
+        (click)="markSelectedDone()"
+      >
+        <i class="pi pi-check" aria-hidden="true"></i>
+        {{ ro.tasks.bulkDone }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--danger"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tasks.bulkDeleteAria"
+        (click)="deleteSelected()"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        {{ ro.tasks.bulkDelete }}
+      </button>
+      <button
+        type="button"
+        class="wt-iconbtn"
+        [disabled]="!hasSelection()"
+        [attr.aria-label]="ro.tooltips.deselect"
+        [pTooltip]="ro.tooltips.deselect"
+        tooltipPosition="bottom"
+        (click)="clearSelection()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+      @if (hasSelection()) {
+        <span class="wt-tasks__count ml-auto">{{ ro.shared.selectedCount.replace('{N}', selectedCount()) }}</span>
+      }
+      <div class="wt-tasks__perpage ml-auto flex items-center gap-2 max-[520px]:justify-start">
+        <label class="text-[var(--p-text-muted-color)] font-medium whitespace-nowrap" for="wt-tasks-perpage">{{ ro.shared.perPage }}</label>
+        <p-select
+          class="min-w-[6.5rem]"
+          inputId="wt-tasks-perpage"
+          [options]="pageSizeSelectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        ></p-select>
+      </div>
+    </div>
+  }
+
+  @if (store.loading() && !hasRows()) {
+    <div class="wt-tasks__skeleton" role="status" [attr.aria-label]="ro.tasks.loading">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <p-skeleton [width]="'100%'" height="2.4rem"></p-skeleton>
+      }
+    </div>
+  } @else if (!hasRows()) {
+    <div class="wt-tasks__empty">
+      <i class="pi pi-check-square wt-tasks__empty-icon" aria-hidden="true"></i>
+      <h2 class="wt-tasks__empty-title">{{ ro.tasks.emptyTitle }}</h2>
+      <p class="wt-tasks__empty-text">{{ ro.tasks.emptyDescription }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.tasks.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <div class="wt-tasks__table-wrap wt-tasks__table-wrap--cards">
+      <p-table
+        [value]="tableRows()"
+        [scrollable]="true"
+        scrollHeight="26rem"
+        [rowHover]="true"
+        sortMode="none"
+      >
+        <ng-template #caption>
+          <caption class="wt-tasks__caption">{{ ro.tasks.title }}</caption>
+        </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">{{ ro.tasks.colTitle }}</th>
+            <th scope="col">{{ ro.tasks.colCategory }}</th>
+            @if (multiEvent()) {
+              <th scope="col">{{ ro.tasks.colEvent }}</th>
+            }
+            <th scope="col" class="wt-tasks__col-date">{{ ro.tasks.colDue }}</th>
+            <th scope="col"><span class="wt-tasks__sr">{{ ro.tasks.rowMenu }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-entry>
+          @if (entry.kind === 'group') {
+            <tr class="wt-tasks__group-head">
+              <td class="wt-tasks__group-cell" [attr.colspan]="multiEvent() ? 5 : 4">
+                <div class="wt-tasks__group-inner">
+                  <button
+                    type="button"
+                    class="wt-iconbtn wt-tasks__group-toggle"
+                    [attr.aria-expanded]="!entry.collapsed"
+                    [attr.aria-label]="ro.tooltips.groupToggle"
+                    [pTooltip]="ro.tooltips.groupToggle"
+                    tooltipPosition="bottom"
+                    (click)="toggleGroup(entry.index, entry.doneGroup)"
+                  >
+                    <i class="pi" [class.pi-angle-down]="!entry.collapsed" [class.pi-angle-right]="entry.collapsed" aria-hidden="true"></i>
+                  </button>
+                  <span class="wt-tasks__group-name">{{ entry.group.label }}</span>
+                  <span class="wt-tasks__group-count">
+                    {{ entry.group.rows.length }} {{ ro.tasks.tasksWord }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            <tr
+              class="wt-tasks__row cursor-pointer"
+              [class.is-selected]="selectedIds().has(entry.row.task.id)"
+              [class.is-done]="entry.row.task.done"
+              (click)="onRowClick($event, entry.row.task)"
+              (contextmenu)="openRowMenu($event, entry.row.task); rowMenuEl.toggle($event)"
+            >
+              <td class="wt-tasks__col-title" [attr.data-label]="ro.tasks.colTitle">
+                <div class="wt-tasks__title-cell">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="selectedIds().has(entry.row.task.id)"
+                    (ngModelChange)="toggleSelection(entry.row.task.id, $event)"
+                    [inputId]="'wt-select-' + entry.row.task.id"
+                    [ariaLabel]="selectedIds().has(entry.row.task.id) ? ro.tasks.deselectButton : ro.tasks.selectButton"
+                  ></p-checkbox>
+                  <span class="wt-tasks__name" [class.is-done]="entry.row.task.done">{{ entry.row.task.title }}</span>
+                  @if (entry.row.task.done) {
+                    <span class="wt-tasks__done-tag">{{ ro.tasks.doneLabel }}</span>
+                  }
+                </div>
+              </td>
+              <td [attr.data-label]="ro.tasks.colCategory">
+                <span class="wt-tasks__category">{{ categoryText(entry.row) }}</span>
+              </td>
+              @if (multiEvent()) {
+                <td [attr.data-label]="ro.tasks.colEvent">
+                  @if (eventName(entry.row.task.eventId); as name) {
+                    <span class="wt-tasks__event">{{ name }}</span>
+                  } @else {
+                    <span class="wt-tasks__muted">{{ ro.tasks.generalLabel }}</span>
+                  }
+                </td>
+              }
+              <td class="wt-tasks__col-date" [attr.data-label]="ro.tasks.colDue">
+                <span class="wt-tasks__due">
+                  @if (entry.row.task.overdue) {
+                    <i class="pi pi-bell wt-tasks__due-bell" aria-hidden="true"></i>
+                  }
+                  {{ entry.row.dueText }}
+                  @if (entry.row.task.overdue) {
+                    <span class="wt-tasks__overdue-text">{{ ro.tasks.overdueLabel }}</span>
+                  }
+                </span>
+                @if (monthsText(entry.row.task); as months) {
+                  <span class="wt-tasks__months">{{ months }}</span>
+                }
+              </td>
+              <td class="wt-tasks__col-actions">
+                <button
+                  type="button"
+                  class="wt-iconbtn"
+                  [attr.aria-label]="ro.tasks.rowMenu"
+                  [pTooltip]="ro.tooltips.rowActions"
+                  tooltipPosition="left"
+                  (click)="$event.stopPropagation(); openRowMenu($event, entry.row.task); rowMenuEl.toggle($event)"
+                >
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="wt-tasks__footer flex flex-wrap items-center gap-2 mt-2 max-[520px]:justify-start">
+      <span class="wt-tasks__range text-[0.9rem] text-[var(--p-text-muted-color)] max-[520px]:basis-full">{{ rangeText() }}</span>
+      <p-paginator
+        class="ml-auto"
+        [first]="paginatorFirst()"
+        [rows]="pageSize()"
+        [totalRecords]="totalRows()"
+        (onPageChange)="onPage($event)"
+      ></p-paginator>
+    </div>
+  }
+
+  <p-menu #rowMenuEl [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+</section>

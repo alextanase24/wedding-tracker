@@ -1,0 +1,77 @@
+<div class="wt-task__form">
+  @if (error(); as message) {
+    <p id="wt-t-form-error" class="wt-task__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.tasks.titleLabel" forId="wt-t-title" variant="stacked">
+    <input
+      id="wt-t-title"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxTitle"
+      [value]="form().title"
+      [attr.aria-invalid]="error() !== ''"
+      [attr.aria-describedby]="error() ? 'wt-t-form-error' : null"
+      (input)="patchForm({ title: asInput($event) })"
+    />
+  </wt-field>
+
+  <div class="wt-task__form-row">
+    <wt-field [label]="ro.tasks.categoryLabel" forId="wt-t-category" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-t-category"
+        fluid
+        [options]="categoryOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.tasks.categoryPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().categoryId"
+        (ngModelChange)="patchForm({ categoryId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.tasks.eventLabel" forId="wt-t-event" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-t-event"
+        fluid
+        [options]="eventOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.tasks.eventLabel"
+        [ngModel]="form().eventId"
+        (ngModelChange)="patchForm({ eventId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.tasks.dueLabel" forId="wt-t-due" variant="stacked">
+    <p-datepicker
+      inputId="wt-t-due"
+      dateFormat="dd.mm.yy"
+      [placeholder]="ro.tasks.datePlaceholder"
+      [fluid]="true"
+      [showClear]="true"
+      [ngModel]="dueDate()"
+      (ngModelChange)="patchForm({ dueOn: toIsoDate($event) })"
+    ></p-datepicker>
+  </wt-field>
+
+  <wt-field [label]="ro.tasks.notesLabel" forId="wt-t-notes" variant="stacked">
+    <textarea
+      id="wt-t-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      [attr.maxlength]="maxNotes"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

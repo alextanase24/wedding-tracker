@@ -1,0 +1,160 @@
+:host {
+  display: block;
+}
+
+.wt-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vh, 4rem) 0.5rem;
+}
+
+.wt-welcome__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.wt-welcome__title {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--p-text-color);
+}
+
+.wt-welcome__lead {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--p-text-muted-color);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.wt-welcome__grid-head {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.wt-welcome__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wt-welcome__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.wt-welcome__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg, 14px);
+  background: color-mix(in srgb, var(--p-content-background) 72%, transparent);
+  color: var(--p-text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.wt-welcome__card {
+  transition-delay: var(--wt-hover-out-delay);
+}
+
+.wt-welcome__card:hover {
+  border-color: color-mix(in srgb, var(--p-primary-color) 55%, transparent);
+  background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+  transition-delay: var(--wt-hover-in-delay);
+}
+
+.wt-welcome__card:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.wt-welcome__card-name {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.wt-welcome__card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.88rem;
+  min-width: 0;
+}
+
+.wt-welcome__card-meta span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wt-welcome__card-meta i {
+  flex: none;
+  font-size: 0.85rem;
+}
+
+.wt-welcome__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg, 14px);
+  text-align: center;
+}
+
+.wt-welcome__empty-icon {
+  font-size: 1.8rem;
+  color: var(--p-primary-color);
+}
+
+.wt-welcome__empty-title {
+  margin: 0.35rem 0 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.wt-welcome__empty-text {
+  margin: 0 0 1rem;
+  color: var(--p-text-muted-color);
+}
+
+@media (max-width: 519px) {
+  .wt-welcome {
+    padding-inline: 1rem;
+  }
+}

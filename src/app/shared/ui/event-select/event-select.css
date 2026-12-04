@@ -1,0 +1,43 @@
+:host {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.wt-event-select__control {
+  width: 100%;
+}
+
+::ng-deep .wt-event-select__control .p-select-label,
+::ng-deep .wt-event-select__panel .p-select-option,
+::ng-deep .wt-event-select__panel .p-select-option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+::ng-deep .wt-event-select__panel .p-select-option {
+  width: 100%;
+}
+
+.wt-event-select__empty {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--p-border-radius-md);
+  color: var(--p-text-muted-color);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.wt-event-select__empty a {
+  color: var(--p-primary-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wt-event-select__empty a:hover,
+.wt-event-select__empty a:focus-visible {
+  text-decoration: underline;
+}

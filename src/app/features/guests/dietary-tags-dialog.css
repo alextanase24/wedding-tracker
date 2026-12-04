@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+.wt-dietary-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+.wt-dietary-tags__hint {
+  margin: 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.85rem;
+}

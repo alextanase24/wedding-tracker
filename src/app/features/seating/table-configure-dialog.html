@@ -1,0 +1,147 @@
+<div class="wt-config">
+  @if (error(); as message) {
+    <p class="wt-config__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.seating.configure.nameLabel" forId="wt-config-name" variant="stacked">
+    <input
+      pInputText
+      inputId="wt-config-name"
+      [ngModel]="name()"
+      (ngModelChange)="onName($event)"
+      [placeholder]="ro.seating.configure.namePlaceholder"
+    />
+  </wt-field>
+
+  <div class="wt-field wt-field--stacked">
+    <span class="wt-field__label" id="wt-config-shape-label">{{ ro.seating.configure.shapeLabel }}</span>
+    <div class="wt-segmented wt-segmented--block wt-config__shapes" role="group" [attr.aria-labelledby]="'wt-config-shape-label'">
+      @for (option of shapeOptions(); track option.value) {
+        <button
+          type="button"
+          class="wt-segmented__item"
+          [class.is-active]="shape() === option.value"
+          [attr.aria-pressed]="shape() === option.value"
+          (click)="setShape(option.value)"
+        >
+          <i [class]="option.icon" aria-hidden="true"></i>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="wt-field wt-field--stacked">
+    <div class="wt-field__head">
+      <span class="wt-field__label">{{ ro.seating.configure.seatsLabel }}</span>
+      <span class="wt-field__value">{{ seats() }}</span>
+    </div>
+    <div class="wt-config__seats">
+      <p-slider
+        class="wt-config__slider"
+        [min]="2"
+        [max]="20"
+        [step]="1"
+        [ariaLabel]="ro.seating.configure.seatsLabel"
+        [pt]="sliderPt"
+        [ngModel]="seats()"
+        (ngModelChange)="onSeatsValue($event)"
+      ></p-slider>
+      <p-inputnumber
+        #seatsNumber
+        inputId="wt-config-seats"
+        [ariaLabel]="ro.seating.configure.seatsLabel"
+        [min]="2"
+        [max]="20"
+        [useGrouping]="false"
+        [ngModel]="seatsDraft()"
+        (ngModelChange)="onDraftChange($event)"
+        (onBlur)="commitDraft($event)"
+        (onKeyDown)="onDraftKey($event)"
+      ></p-inputnumber>
+    </div>
+    <p class="wt-config__hint">{{ ro.seating.configure.seatsHint }}</p>
+  </div>
+
+  <div class="wt-field wt-field--stacked">
+    <div class="wt-field__head">
+      <span class="wt-field__label">{{ ro.seating.configure.seatGapLabel }}</span>
+      <span class="wt-field__value">{{ seatGap() }}%</span>
+    </div>
+    <div class="wt-config__seats">
+      <p-slider
+        class="wt-config__slider"
+        [min]="0"
+        [max]="10"
+        [step]="1"
+        [ariaLabel]="ro.seating.configure.seatGapLabel"
+        [pt]="gapSliderPt"
+        [ngModel]="seatGap()"
+        (ngModelChange)="onGapValue($event)"
+      ></p-slider>
+      <p-inputnumber
+        #gapNumber
+        inputId="wt-config-gap"
+        [ariaLabel]="ro.seating.configure.seatGapLabel"
+        [min]="0"
+        [max]="10"
+        [step]="1"
+        [useGrouping]="false"
+        [ngModel]="seatGapDraft()"
+        (ngModelChange)="onGapDraftChange($event)"
+        (onBlur)="commitGapDraft($event)"
+        (onKeyDown)="onGapKey($event)"
+      ></p-inputnumber>
+    </div>
+    <p class="wt-config__hint">{{ ro.seating.configure.seatGapHint }}</p>
+  </div>
+
+  @if (hasSides()) {
+    <div class="wt-field wt-field--stacked">
+      <div class="wt-field__head">
+        <span class="wt-field__label" id="wt-config-sides-label">{{ ro.seating.configure.sidesLabel }}</span>
+        <button
+          type="button"
+          class="wt-button wt-button--ghost wt-config__auto"
+          [attr.aria-label]="ro.seating.configure.sidesAutoAria"
+          (click)="autoSidesReset()"
+        >
+          <i class="pi pi-refresh" aria-hidden="true"></i>
+          {{ ro.seating.configure.sidesAuto }}
+        </button>
+      </div>
+      <div
+        class="wt-config__sides"
+        [class.is-single]="sideSteppers().length === 2"
+        role="group"
+        [attr.aria-labelledby]="'wt-config-sides-label'"
+      >
+        @for (stepper of sideSteppers(); track stepper.key; let at = $index) {
+          <wt-field [label]="stepper.label" [forId]="'wt-config-side-' + stepper.key" variant="stacked">
+            <p-inputnumber
+              [inputId]="'wt-config-side-' + stepper.key"
+              [ariaLabel]="stepper.label"
+              [min]="0"
+              [max]="20"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+              [useGrouping]="false"
+              [ngModel]="sideValue(at)"
+              (ngModelChange)="setSide(at, $event)"
+            ></p-inputnumber>
+          </wt-field>
+        }
+      </div>
+      <p class="wt-config__sum" [class.is-mismatch]="sidesMismatch()" aria-live="polite">
+        @if (sidesMismatch()) {
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        }
+        {{ sidesSumLabel() }}
+      </p>
+      <p class="wt-config__hint">{{ ro.seating.configure.sidesHint }}</p>
+    </div>
+  }
+</div>

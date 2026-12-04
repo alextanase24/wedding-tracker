@@ -1,0 +1,285 @@
+:host {
+  display: block;
+}
+.wt-itinerary {
+  max-width: var(--wt-content-width, 1100px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.wt-itinerary__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.wt-itinerary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wt-itinerary__event {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--p-text-color);
+  font-weight: 600;
+}
+.wt-itinerary__event i {
+  color: var(--p-primary-color);
+}
+.wt-itinerary__event-date {
+  color: var(--p-text-muted-color);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.wt-itinerary__layout {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.wt-itinerary__calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.wt-itinerary__calendar-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: var(--p-border-radius-md);
+  background: transparent;
+  color: var(--p-text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wt-itinerary__calendar-toggle {
+  transition: background 140ms ease;
+  transition-delay: var(--wt-hover-out-delay);
+}
+
+.wt-itinerary__calendar-toggle:hover {
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  transition-delay: var(--wt-hover-in-delay);
+}
+.wt-itinerary__calendar-toggle .pi-calendar {
+  color: var(--p-primary-color);
+}
+.wt-itinerary__calendar-panel {
+  max-width: 100%;
+}
+.wt-itinerary ::ng-deep .p-datepicker-panel-inline {
+  width: 100%;
+  min-width: 0;
+}
+.wt-itinerary ::ng-deep .p-datepicker-day-view {
+  width: 100%;
+}
+.wt-itinerary ::ng-deep .p-datepicker-select-month,
+.wt-itinerary ::ng-deep .p-datepicker-select-year {
+  color: var(--p-text-color);
+}
+.wt-itinerary__cal-day {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: var(--p-text-color);
+  font-weight: 500;
+}
+.wt-itinerary__cal-day--items {
+  background: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
+  color: var(--p-text-color);
+  font-weight: 700;
+}
+.wt-itinerary ::ng-deep
+  .p-datepicker-day-cell:not(.p-datepicker-day-other-month)
+  .wt-itinerary__cal-day:hover {
+  background: color-mix(in srgb, var(--p-primary-color) 28%, transparent);
+}
+.wt-itinerary__cal-count {
+  position: absolute;
+  bottom: -0.15rem;
+  right: -0.35rem;
+  min-width: 0.85rem;
+  height: 0.85rem;
+  padding: 0 0.18rem;
+  border-radius: 999px;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 0.85rem;
+}
+.wt-itinerary__cal-other {
+  color: var(--p-text-muted-color);
+  opacity: 0.55;
+}
+.wt-itinerary__cal-dot {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--p-primary-color);
+}
+.wt-itinerary__days {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.wt-itinerary__day-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+.wt-itinerary__day-title {
+  margin: 0;
+  color: var(--p-text-color);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.wt-itinerary__day-count {
+  color: var(--p-text-muted-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.wt-itinerary__undated {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+}
+.wt-itinerary__undated-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: var(--p-border-radius-md);
+  background: transparent;
+  color: var(--p-text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.wt-itinerary__undated-toggle {
+  transition-delay: var(--wt-hover-out-delay);
+}
+
+.wt-itinerary__undated-toggle:hover {
+  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
+  transition-delay: var(--wt-hover-in-delay);
+}
+.wt-itinerary__undated-count {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-text-color) 10%, transparent);
+  color: var(--p-text-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+.wt-itinerary__undated-list {
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+.wt-itinerary__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.wt-itinerary__empty,
+.wt-itinerary__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+}
+.wt-itinerary__empty--day {
+  padding: 2rem 1rem;
+}
+.wt-itinerary__pick wt-event-select {
+  margin-top: 0.5rem;
+}
+.wt-itinerary__empty-icon,
+.wt-itinerary__pick-icon {
+  font-size: 2.4rem;
+  color: var(--p-primary-color);
+}
+.wt-itinerary__empty-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--p-text-color);
+}
+.wt-itinerary__empty-text {
+  margin: 0 0 0.5rem;
+  color: var(--p-text-muted-color);
+  max-width: 42ch;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-itinerary__undated-toggle {
+    transition: none;
+  }
+}
+@media (max-width: 720px) {
+  .wt-itinerary__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .wt-itinerary__calendar-toggle {
+    display: inline-flex;
+    min-height: 44px;
+  }
+  .wt-itinerary__calendar-panel {
+    display: none;
+  }
+  .wt-itinerary__calendar--open .wt-itinerary__calendar-panel {
+    display: block;
+  }
+  .wt-itinerary__calendar--open .wt-itinerary__calendar-toggle {
+    margin-bottom: 0.25rem;
+  }
+  .wt-itinerary__day-title {
+    font-size: 1.1rem;
+  }
+  .wt-itinerary button {
+    min-height: 44px;
+  }
+  .wt-itinerary .wt-iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .wt-itinerary__undated {
+    padding: 0.5rem;
+  }
+}

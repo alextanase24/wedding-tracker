@@ -1,0 +1,138 @@
+<div class="wt-expense__form">
+  @if (error(); as message) {
+    <p id="wt-x-form-error" class="wt-expense__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.budget.titleLabel" forId="wt-x-title">
+    <input
+      id="wt-x-title"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxTitle"
+      [value]="form().title"
+      [attr.aria-invalid]="!valid() && touched()"
+      [attr.aria-describedby]="!valid() && touched() ? 'wt-x-title-error' : null"
+      (input)="patchForm({ title: asInput($event) })"
+      (blur)="touched.set(true)"
+    />
+  </wt-field>
+  @if (!valid() && touched()) {
+    <p id="wt-x-title-error" class="wt-expense__field-error" role="alert" aria-live="polite">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ ro.budget.titleRequired }}
+    </p>
+  }
+
+  <div class="wt-expense__form-row">
+    <wt-field [label]="ro.budget.categoryLabel" forId="wt-x-category" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-x-category"
+        fluid
+        [options]="categoryOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.budget.categoryPlaceholder"
+        [ngModel]="form().categoryId"
+        (ngModelChange)="patchForm({ categoryId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.budget.vendorLabel" forId="wt-x-vendor" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-x-vendor"
+        fluid
+        [options]="vendorOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.budget.vendorPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().vendorId"
+        (ngModelChange)="patchForm({ vendorId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+  <div class="wt-expense__new-vendor">
+    <input
+      type="text"
+      class="wt-input"
+      [attr.maxlength]="maxVendorName"
+      [placeholder]="ro.budget.vendorNewPlaceholder"
+      [attr.aria-label]="ro.budget.vendorNew"
+      [value]="newVendorName()"
+      (input)="newVendorName.set(asInput($event))"
+    />
+    <button type="button" class="wt-button wt-button--ghost" (click)="createInlineVendor()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.budget.vendorNew }}
+    </button>
+  </div>
+
+  <div class="wt-expense__form-row">
+    <wt-field [label]="ro.budget.eventLabel" forId="wt-x-event" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-x-event"
+        fluid
+        [options]="eventOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.budget.eventLabel"
+        [ngModel]="form().eventId"
+        (ngModelChange)="patchForm({ eventId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.budget.payerLabel" forId="wt-x-payer" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-x-payer"
+        fluid
+        [options]="payerOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.budget.payerPlaceholder"
+        [showClear]="true"
+        [ngModel]="form().payerId"
+        (ngModelChange)="patchForm({ payerId: $event })"
+      ></p-select>
+    </wt-field>
+  </div>
+
+  <div class="wt-expense__form-row">
+    <wt-field [label]="ro.budget.estimatedLabel" forId="wt-x-estimated" variant="stacked">
+      <wt-money-input
+        inputId="wt-x-estimated"
+        [ariaLabel]="ro.budget.estimatedLabel"
+        [ngModel]="form().estimated"
+        (ngModelChange)="patchForm({ estimated: $event })"
+      />
+    </wt-field>
+    <wt-field [label]="ro.budget.actualLabel" forId="wt-x-actual" variant="stacked">
+      <wt-money-input
+        inputId="wt-x-actual"
+        [ariaLabel]="ro.budget.actualLabel"
+        [ngModel]="form().actual"
+        (ngModelChange)="patchForm({ actual: $event })"
+      />
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.budget.notesLabel" forId="wt-x-notes" variant="stacked">
+    <textarea
+      id="wt-x-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      [attr.maxlength]="maxNotes"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

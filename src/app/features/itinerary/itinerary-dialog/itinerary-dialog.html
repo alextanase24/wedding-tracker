@@ -1,0 +1,82 @@
+<div class="wt-itinerary-dialog__form">
+  @if (error(); as message) {
+    <p id="wt-i-form-error" class="wt-itinerary-dialog__error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <wt-field [label]="ro.itinerary.titleLabel" forId="wt-i-title" variant="stacked">
+    <input
+      id="wt-i-title"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxTitle"
+      [value]="form().title"
+      [attr.aria-invalid]="error() !== ''"
+      [attr.aria-describedby]="error() ? 'wt-i-form-error' : null"
+      (input)="patchForm({ title: asInput($event) })"
+    />
+  </wt-field>
+
+  <div class="wt-itinerary-dialog__row">
+    <wt-field [label]="ro.itinerary.dayLabel" forId="wt-i-day" variant="stacked">
+      <p-datepicker
+        inputId="wt-i-day"
+        dateFormat="dd.mm.yy"
+        [showClear]="true"
+        [fluid]="true"
+        [placeholder]="ro.itinerary.dayPlaceholder"
+        [ngModel]="dayDateDate()"
+        (ngModelChange)="onDayChange($event)"
+      ></p-datepicker>
+    </wt-field>
+    <wt-field [label]="ro.itinerary.timeLabel" forId="wt-i-time" variant="stacked">
+      <p-datepicker
+        inputId="wt-i-time"
+        timeOnly
+        hourFormat="24"
+        [showClear]="true"
+        [fluid]="true"
+        [placeholder]="ro.itinerary.timePlaceholder"
+        [ngModel]="timeDate()"
+        (ngModelChange)="onTimeChange($event)"
+      ></p-datepicker>
+    </wt-field>
+    <wt-field [label]="ro.itinerary.locationLabel" forId="wt-i-location" variant="stacked">
+      <input
+        id="wt-i-location"
+        type="text"
+        class="wt-input"
+        pInputText
+        [attr.maxlength]="maxLocation"
+        [value]="form().location"
+        (input)="patchForm({ location: asInput($event) })"
+      />
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.itinerary.responsibleLabel" forId="wt-i-responsible" variant="stacked">
+    <input
+      id="wt-i-responsible"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxResponsible"
+      [value]="form().responsible"
+      (input)="patchForm({ responsible: asInput($event) })"
+    />
+  </wt-field>
+
+  <wt-field [label]="ro.itinerary.notesLabel" forId="wt-i-notes" variant="stacked">
+    <textarea
+      id="wt-i-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      [attr.maxlength]="maxNotes"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

@@ -1,0 +1,143 @@
+<div class="wt-gift__form">
+  @if (error(); as message) {
+    <p id="wt-g-form-error" class="wt-gift__form-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      {{ message }}
+    </p>
+  }
+
+  <div class="wt-gift__giver">
+    <span class="wt-gift__giver-label">{{ ro.gifts.giverLabel }}</span>
+    <div class="wt-gift__giver-modes" role="group" [attr.aria-label]="ro.gifts.giverLabel">
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [class.is-active]="giverMode() === 'guest'"
+        [attr.aria-pressed]="giverMode() === 'guest'"
+        (click)="setGiverMode('guest')"
+      >
+        {{ ro.nav.guests }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [class.is-active]="giverMode() === 'alt'"
+        [attr.aria-pressed]="giverMode() === 'alt'"
+        (click)="setGiverMode('alt')"
+      >
+        {{ ro.gifts.giverAltLabel }}
+      </button>
+    </div>
+    @if (giverMode() === 'guest') {
+      <wt-field [label]="ro.gifts.giverLabel" forId="wt-g-guest" variant="stacked">
+        <p-select appendTo="body"
+          inputId="wt-g-guest"
+          fluid
+          filterBy="label"
+          [filter]="true"
+          [options]="guestOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="ro.gifts.giverGuestPlaceholder"
+          [ngModel]="form().guestId"
+          (ngModelChange)="patchForm({ guestId: $event })"
+        ></p-select>
+      </wt-field>
+    } @else {
+      <wt-field [label]="ro.gifts.giverAltLabel" forId="wt-g-giver" variant="stacked">
+        <input
+          id="wt-g-giver"
+          type="text"
+          class="wt-input"
+          pInputText
+          [attr.maxlength]="maxGiverName"
+          [placeholder]="ro.gifts.giverAltPlaceholder"
+          [value]="form().giverName ?? ''"
+          (input)="patchForm({ giverName: asInput($event) })"
+        />
+      </wt-field>
+    }
+  </div>
+
+  <div class="wt-gift__form-row">
+    <wt-field [label]="ro.gifts.typeLabel" forId="wt-g-type" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-g-type"
+        fluid
+        [options]="typeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.gifts.typePlaceholder"
+        [ngModel]="form().giftTypeId"
+        (ngModelChange)="patchForm({ giftTypeId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.gifts.amountLabel" forId="wt-g-amount" variant="stacked">
+      <wt-money-input
+        inputId="wt-g-amount"
+        [ariaLabel]="ro.gifts.amountLabel"
+        [ngModel]="form().amount"
+        (ngModelChange)="patchForm({ amount: $event })"
+      />
+    </wt-field>
+  </div>
+  @if (monetary()) {
+    <p class="wt-gift__field-hint">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      {{ ro.gifts.amountRequired }}
+    </p>
+  }
+
+  <div class="wt-gift__form-row">
+    <wt-field [label]="ro.gifts.eventLabel" forId="wt-g-event" variant="stacked">
+      <p-select appendTo="body"
+        [filter]="true"
+        [resetFilterOnHide]="true"
+        inputId="wt-g-event"
+        fluid
+        [options]="eventOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="ro.gifts.eventLabel"
+        [ngModel]="form().eventId"
+        (ngModelChange)="patchForm({ eventId: $event })"
+      ></p-select>
+    </wt-field>
+    <wt-field [label]="ro.gifts.receivedLabel" forId="wt-g-received" variant="stacked">
+      <p-datepicker
+        inputId="wt-g-received"
+        dateFormat="dd.mm.yy"
+        [placeholder]="ro.gifts.datePlaceholder"
+        [fluid]="true"
+        [showClear]="true"
+        [ngModel]="receivedDate()"
+        (ngModelChange)="patchForm({ receivedOn: toIsoDate($event) })"
+      ></p-datepicker>
+    </wt-field>
+  </div>
+
+  <wt-field [label]="ro.gifts.descriptionLabel" forId="wt-g-description" variant="stacked">
+    <input
+      id="wt-g-description"
+      type="text"
+      class="wt-input"
+      pInputText
+      [attr.maxlength]="maxDescription"
+      [value]="form().description"
+      (input)="patchForm({ description: asInput($event) })"
+    />
+  </wt-field>
+
+  <wt-field [label]="ro.gifts.notesLabel" forId="wt-g-notes" variant="stacked">
+    <textarea
+      id="wt-g-notes"
+      class="wt-input wt-textarea"
+      rows="3"
+      [attr.maxlength]="maxNotes"
+      [value]="form().notes"
+      (input)="patchForm({ notes: asInput($event) })"
+    ></textarea>
+  </wt-field>
+</div>

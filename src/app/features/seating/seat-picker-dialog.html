@@ -1,0 +1,34 @@
+<div class="wt-picker">
+  <div class="wt-picker__search">
+    <i class="pi pi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      class="wt-picker__input"
+      [attr.aria-label]="ro.seating.picker.searchLabel"
+      [placeholder]="ro.seating.picker.placeholder"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+
+  @if (results().length === 0) {
+    <p class="wt-picker__empty">{{ ro.seating.picker.empty }}</p>
+  } @else {
+    <ul class="wt-picker__list">
+      @for (guest of results(); track trackGuest($index, guest)) {
+        <li>
+          <button type="button" class="wt-picker__item" (click)="choose(guest)">
+            <span class="wt-avatar" aria-hidden="true">{{ initials(guest) }}</span>
+            <span class="wt-picker__text">
+              <span class="wt-picker__name">{{ guest.displayName }}</span>
+              @if (guest.groupName) {
+                <span class="wt-picker__group">{{ guest.groupName }}</span>
+              }
+            </span>
+            <span class="wt-chip wt-chip--status">{{ statusLabel(guest.statusCode) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

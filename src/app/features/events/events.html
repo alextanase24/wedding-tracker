@@ -1,0 +1,71 @@
+<section class="wt-module wt-events">
+  <header class="wt-events__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.nav.events }}</h1>
+    </div>
+    <button
+      type="button"
+      class="wt-button wt-button--primary wt-events__new"
+      [attr.aria-label]="ro.events.addButtonAria"
+      [attr.aria-keyshortcuts]="newKeyshortcuts()"
+      (click)="openCreate()"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      {{ ro.events.addButton }}
+    </button>
+  </header>
+
+  @if (sortedEvents().length === 0) {
+    <div class="wt-events__empty">
+      <i class="pi pi-calendar-plus wt-events__empty-icon" aria-hidden="true"></i>
+      <p class="wt-events__empty-text">{{ ro.events.empty }}</p>
+      <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.events.emptyCta }}
+      </button>
+    </div>
+  } @else {
+    <ul class="wt-events__list">
+      @for (event of sortedEvents(); track event.id) {
+        <li class="wt-events__item" [class.wt-events__item--stacked]="true">
+          <div class="wt-events__info">
+            <span class="wt-events__name">{{ event.name }}</span>
+            <span class="wt-events__meta">
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              <span [class.wt-events__nodate]="!event.date">{{ dateLabel(event) }}</span>
+            </span>
+            @if (event.location) {
+              <span class="wt-events__meta">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                <span>{{ event.location }}</span>
+              </span>
+            }
+          </div>
+          <div class="wt-events__actions">
+            <button
+              type="button"
+              class="wt-iconbtn"
+              [attr.aria-label]="ro.events.editTitle + ' ' + event.name"
+              [pTooltip]="ro.tooltips.edit"
+              tooltipPosition="left"
+              (click)="openEdit(event)"
+            >
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="wt-iconbtn"
+              [attr.aria-label]="ro.events.deleteTitle + ' ' + event.name"
+              [pTooltip]="ro.tooltips.delete"
+              tooltipPosition="left"
+              (click)="deleteEvent(event)"
+            >
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+

@@ -1,0 +1,335 @@
+:host {
+  display: block;
+}
+.wt-invitations {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.wt-invitations__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.wt-invitations__filters {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.wt-invitations__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-md);
+  background: var(--p-content-background);
+  color: var(--p-text-muted-color);
+}
+.wt-invitations__search:focus-within {
+  border-color: var(--p-primary-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-color) 22%, transparent);
+}
+.wt-invitations__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--p-text-color);
+  font-size: 0.95rem;
+}
+.wt-invitations__filters-toggle {
+  flex: none;
+}
+.wt-invitations__filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color, #fff);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.wt-invitations__clear {
+  flex: none;
+}
+.wt-invitations__filter-panel {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+  background: color-mix(in srgb, var(--p-content-background) 82%, transparent);
+}
+.wt-invitations__filter-panel .wt-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.wt-invitations__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, transparent);
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  color: var(--p-text-color);
+  font-weight: 550;
+}
+.wt-invitations__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.wt-invitations__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 14%, transparent);
+  color: var(--p-text-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wt-invitations__chip.is-active {
+  background: color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 34%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 40%, transparent);
+}
+.wt-invitations__chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-text-color) 12%, transparent);
+  font-size: 0.75rem;
+}
+.wt-invitations__chip-clear {
+  flex: none;
+}
+.wt-invitations__count {
+  color: var(--p-text-muted-color);
+  font-weight: 550;
+  font-size: 0.8rem;
+}
+.wt-invitations__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.wt-invitations__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+}
+.wt-invitations__empty-icon {
+  font-size: 2.4rem;
+  color: var(--p-primary-color);
+}
+.wt-invitations__empty-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.wt-invitations__empty-text {
+  margin: 0 0 0.5rem;
+  color: var(--p-text-muted-color);
+  max-width: 42ch;
+}
+.wt-invitations__table-wrap {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-border-radius-lg);
+  background: color-mix(in srgb, var(--p-content-background) 82%, transparent);
+  box-shadow: var(--wt-shadow-soft);
+  overflow: hidden;
+  max-width: 100%;
+}
+.wt-invitations ::ng-deep .p-datatable-table-container {
+  max-width: 100%;
+  border-radius: inherit;
+}
+.wt-invitations ::ng-deep .p-datatable-table {
+  width: 100%;
+  min-width: 58rem;
+  font-size: 0.92rem;
+}
+.wt-invitations__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.wt-invitations ::ng-deep .p-datatable-thead th {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+  background: var(--p-content-background);
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+.wt-invitations__col-check {
+  width: 2.75rem;
+  text-align: center;
+}
+.wt-invitations__col-date {
+  white-space: nowrap;
+  min-width: 6.5rem;
+}
+.wt-invitations__col-actions {
+  width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.wt-invitations ::ng-deep .p-datatable-tbody > tr.wt-invitations__group-head td {
+  padding: 0;
+  background: color-mix(in srgb, var(--p-primary-color) 8%, var(--p-content-background));
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+.wt-invitations__group-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+}
+.wt-invitations__group-name {
+  font-weight: 650;
+  color: var(--p-text-color);
+}
+.wt-invitations__group-count {
+  color: var(--p-text-muted-color);
+  font-size: 0.82rem;
+}
+.wt-invitations ::ng-deep .p-datatable-tbody > tr {
+  border-bottom: 1px solid var(--p-content-border-color);
+  transition: background 140ms ease;
+  transition-delay: var(--wt-hover-out-delay);
+}
+.wt-invitations ::ng-deep .p-datatable-tbody > tr:last-child {
+  border-bottom: 0;
+}
+.wt-invitations ::ng-deep .p-datatable-tbody > tr:hover {
+  background: color-mix(in srgb, var(--p-primary-color) 6%, transparent);
+  transition-delay: var(--wt-hover-in-delay);
+}
+.wt-invitations ::ng-deep .p-datatable-tbody > tr.is-selected {
+  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+}
+.wt-invitations ::ng-deep .p-datatable-tbody td {
+  padding: 0.55rem 0.75rem;
+  vertical-align: middle;
+}
+.wt-invitations__name {
+  font-weight: 550;
+  color: var(--p-text-color);
+}
+.wt-invitations__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.55rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-text-color);
+  background: color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color, var(--p-primary-color)) 55%, transparent);
+}
+.wt-invitations__due {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--p-text-color);
+  font-weight: 600;
+}
+.wt-invitations__due .pi {
+  color: var(--p-primary-color);
+}
+.wt-invitations__muted {
+  color: var(--p-text-muted-color);
+}
+.wt-invitations__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 720px) {
+  .wt-invitations__table-wrap {
+    overflow: hidden;
+  }
+  .wt-invitations ::ng-deep .p-datatable-table {
+    min-width: 0;
+  }
+  .wt-invitations ::ng-deep .p-datatable-thead {
+    display: none;
+  }
+  .wt-invitations ::ng-deep .p-datatable-table,
+  .wt-invitations ::ng-deep .p-datatable-tbody,
+  .wt-invitations ::ng-deep .p-datatable-tbody > tr {
+    display: block;
+  }
+  .wt-invitations ::ng-deep .p-datatable-tbody td.wt-invitations__col-check {
+    justify-content: flex-start;
+    padding: 0.5rem 0.75rem 0;
+  }
+  .wt-invitations ::ng-deep .p-datatable-tbody td.wt-invitations__col-check::before,
+  .wt-invitations ::ng-deep .p-datatable-tbody td.wt-invitations__col-actions::before {
+    content: none;
+  }
+  .wt-invitations ::ng-deep .p-datatable-tbody td.wt-invitations__col-actions {
+    justify-content: flex-end;
+    padding: 0 0.75rem 0.5rem;
+  }
+  .wt-invitations button {
+    min-height: 44px;
+  }
+  .wt-invitations__col-actions .wt-iconbtn {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-invitations ::ng-deep .p-datatable-tbody > tr {
+    transition: none;
+  }
+}@media (max-width: 520px) {
+  .wt-invitations__footer p-paginator {
+    width: 100%;
+    margin-left: 0;
+  }
+  .wt-invitations__footer p-paginator .p-paginator {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

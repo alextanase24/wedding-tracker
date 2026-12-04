@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+.wt-itinerary-dialog__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wt-itinerary-dialog__row > .wt-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.wt-itinerary-dialog__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, transparent);
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 12%, transparent);
+  color: var(--p-text-color);
+  font-weight: 500;
+}

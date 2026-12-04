@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.wt-config {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.wt-config__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, var(--p-content-border-color));
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 10%, var(--p-content-background));
+  color: var(--p-text-color);
+}
+
+.wt-config .wt-field {
+  margin-bottom: 0.5rem;
+}
+
+.wt-config__shapes {
+  flex-wrap: wrap;
+}
+
+.wt-config__shapes .wt-segmented__item {
+  flex: 1 1 auto;
+  min-width: 5rem;
+}
+
+.wt-config__seats {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.wt-config__slider {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wt-config__hint {
+  margin: 0.35rem 0 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.85rem;
+}
+
+.wt-config__auto {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.wt-config__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.8rem;
+}
+
+.wt-config__sides.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wt-config__sides p-inputnumber {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.wt-config__sides ::ng-deep .p-inputnumber-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.wt-config__sides ::ng-deep .p-inputnumber-button {
+  flex: none;
+}
+
+@media (max-width: 420px) {
+  .wt-config__sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wt-config__sides .wt-field {
+  margin-bottom: 0;
+}
+
+.wt-config__sum {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  color: var(--p-text-color);
+  font-size: 0.85rem;
+  font-weight: 560;
+}
+
+.wt-config__sum.is-mismatch {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--p-red-500, #ef4444) 45%, var(--p-content-border-color));
+  border-radius: var(--p-border-radius-md);
+  background: color-mix(in srgb, var(--p-red-500, #ef4444) 10%, var(--p-content-background));
+}
+
+.wt-config__sum .pi {
+  color: var(--p-red-500, #ef4444);
+}

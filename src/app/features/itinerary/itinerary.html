@@ -1,0 +1,165 @@
+<section class="wt-itinerary">
+  <header class="wt-itinerary__head">
+    <div>
+      <h1 class="wt-module__title">{{ ro.itinerary.title }}</h1>
+      <p class="wt-module__description">{{ ro.itinerary.description }}</p>
+    </div>
+    <div class="wt-itinerary__actions">
+      <button
+        type="button"
+        class="wt-button wt-button--ghost"
+        [disabled]="store.items().length < 2"
+        (click)="sortByTime()"
+      >
+        <i class="pi pi-sort" aria-hidden="true"></i>
+        {{ ro.itinerary.sortByTime }}
+      </button>
+      <button
+        type="button"
+        class="wt-button wt-button--primary"
+        [attr.aria-keyshortcuts]="newKeyshortcuts()"
+        (click)="openCreate()"
+      >
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        {{ ro.itinerary.addButton }}
+      </button>
+    </div>
+  </header>
+
+  @if (selectedEvent(); as current) {
+    <p class="wt-itinerary__event">
+      <i class="pi pi-calendar" aria-hidden="true"></i>
+      <span class="wt-itinerary__event-name">{{ current.name }}</span>
+      @if (eventDateText(current)) {
+        <span class="wt-itinerary__event-date">{{ eventDateText(current) }}</span>
+      }
+    </p>
+  }
+
+  @if (eventContext.selectedId() === null) {
+    <div class="wt-itinerary__pick">
+      <i class="pi pi-calendar-clock wt-itinerary__pick-icon" aria-hidden="true"></i>
+      <h2 class="wt-itinerary__empty-title">{{ ro.itinerary.pickTitle }}</h2>
+      <p class="wt-itinerary__empty-text">{{ ro.itinerary.pickDescription }}</p>
+      <wt-event-select
+        [events]="eventContext.events()"
+        [allowAll]="false"
+        [selectedId]="eventContext.selectedId()"
+        (selectedIdChange)="onPick($event)"
+      />
+    </div>
+  } @else if (store.loading() && store.items().length === 0) {
+    <div class="wt-itinerary__skeleton" role="status" [attr.aria-label]="ro.itinerary.loading">
+      @for (line of [1, 2, 3, 4, 5]; track line) {
+        <p-skeleton [width]="'100%'" height="3.6rem"></p-skeleton>
+      }
+    </div>
+  } @else {
+    <div class="wt-itinerary__layout">
+      <aside class="wt-itinerary__calendar" [class.wt-itinerary__calendar--open]="calendarOpen()">
+        <button
+          type="button"
+          class="wt-itinerary__calendar-toggle"
+          [attr.aria-expanded]="calendarOpen()"
+          [attr.aria-label]="ro.itinerary.calendarToggle"
+          (click)="toggleCalendar()"
+        >
+          <i
+            class="pi"
+            [class.pi-angle-right]="!calendarOpen()"
+            [class.pi-angle-down]="calendarOpen()"
+            aria-hidden="true"
+          ></i>
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          <span>{{ ro.itinerary.calendarTitle }}</span>
+        </button>
+        <div
+          class="wt-itinerary__calendar-panel"
+          role="group"
+          [attr.aria-label]="ro.itinerary.calendarTitle"
+        >
+          <p-datepicker
+            inline
+            [ngModel]="selectedDayDate()"
+            (ngModelChange)="onPickDay($event)"
+            [defaultDate]="calendarDefaultDate()"
+            [showWeek]="false"
+          >
+            <ng-template #date let-day>
+              @if (day.otherMonth) {
+                <span class="wt-itinerary__cal-other">{{ day.day }}</span>
+              } @else if (countFor(day) > 0) {
+                <span class="wt-itinerary__cal-day wt-itinerary__cal-day--items">
+                  {{ day.day }}
+                  <span class="wt-itinerary__cal-count">{{ countFor(day) }}</span>
+                  <span class="wt-itinerary__cal-dot" aria-hidden="true"></span>
+                </span>
+              } @else {
+                <span class="wt-itinerary__cal-day">{{ day.day }}</span>
+              }
+            </ng-template>
+          </p-datepicker>
+        </div>
+      </aside>
+
+      <div class="wt-itinerary__days">
+        <div class="wt-itinerary__day-head">
+          <h2 class="wt-itinerary__day-title">{{ dayTitle() }}</h2>
+          <span class="wt-itinerary__day-count">{{ dayCountText() }}</span>
+        </div>
+
+        @if (dayRows().length === 0) {
+          <div class="wt-itinerary__empty wt-itinerary__empty--day">
+            <i class="pi pi-calendar-clock wt-itinerary__empty-icon" aria-hidden="true"></i>
+            <h3 class="wt-itinerary__empty-title">{{ ro.itinerary.dayEmptyTitle }}</h3>
+            <p class="wt-itinerary__empty-text">{{ ro.itinerary.dayEmptyText }}</p>
+            <button type="button" class="wt-button wt-button--primary" (click)="openCreate()">
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              {{ ro.itinerary.emptyCta }}
+            </button>
+          </div>
+        } @else {
+          <wt-itinerary-timeline
+            [rows]="dayRows()"
+            [ids]="dayIds()"
+            (itemMoved)="onItemMoved($event)"
+            (rowMenuRequest)="openRowMenu($event)"
+          />
+        }
+
+        @if (store.undatedItems().length > 0) {
+          <section class="wt-itinerary__undated">
+            <button
+              type="button"
+              class="wt-itinerary__undated-toggle"
+              [attr.aria-expanded]="undatedOpen()"
+              [attr.aria-controls]="'wt-itinerary-undated-list'"
+              (click)="toggleUndated()"
+            >
+              <i
+                class="pi"
+                [class.pi-angle-right]="!undatedOpen()"
+                [class.pi-angle-down]="undatedOpen()"
+                aria-hidden="true"
+              ></i>
+              <span class="wt-itinerary__undated-title">{{ ro.itinerary.undatedTitle }}</span>
+              <span class="wt-itinerary__undated-count">{{ store.undatedItems().length }}</span>
+            </button>
+            @if (undatedOpen()) {
+              <div id="wt-itinerary-undated-list" class="wt-itinerary__undated-list">
+                <wt-itinerary-timeline
+                  [rows]="undatedRows()"
+                  [ids]="undatedIds()"
+                  (itemMoved)="onItemMoved($event)"
+                  (rowMenuRequest)="openRowMenu($event)"
+                />
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+
+    <p-menu #menu [model]="rowMenu()" [popup]="true" appendTo="body"></p-menu>
+  }
+</section>

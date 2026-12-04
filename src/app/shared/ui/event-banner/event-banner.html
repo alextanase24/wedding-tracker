@@ -1,0 +1,18 @@
+@if (event(); as selected) {
+  <section class="wt-banner" [attr.aria-label]="ro.eventBanner.selectedLabel">
+    <i class="pi pi-calendar-plus wt-banner__icon" aria-hidden="true"></i>
+    <div class="wt-banner__text">
+      <span class="wt-banner__label">{{ ro.eventBanner.selectedLabel }}</span>
+      <span class="wt-banner__name" [title]="bannerTitle()">
+        {{ selected.name }}
+        @if (dateLabel(); as date) {
+          <span class="wt-banner__date">· {{ date }}</span>
+        }
+      </span>
+    </div>
+    <button type="button" class="wt-button wt-button--ghost wt-banner__change" (click)="openSheet()">
+      <i class="pi pi-sync" aria-hidden="true"></i>
+      {{ ro.eventBanner.change }}
+    </button>
+  </section>
+}
