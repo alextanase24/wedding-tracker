@@ -11,21 +11,80 @@ interface GhResult {
 }
 
 const BUNDLE_DIR = 'src-tauri/target/release/bundle';
-const ARTIFACT_GLOB = '**/*.{msi,exe,dmg}';
 const EXCLUDED = /\.(blockmap|sig)$/i;
+
+type Platform = 'windows' | 'macos' | 'linux';
+
+const PLATFORMS: Platform[] = ['windows', 'macos', 'linux'];
+
+const PLATFORM_GLOBS: Record<Platform, string[]> = {
+  windows: ['**/*.{msi,exe}'],
+  macos: ['**/*.dmg', '**/*.app.tar.gz'],
+  linux: ['**/*.{deb,rpm,AppImage}'],
+};
 
 function usage(): string {
   return [
-    'usage: bun run release [--help]',
+    'usage: bun run release [--platform windows|macos|linux] [--help]',
+    '       bun scripts/release.ts [windows|macos|linux]',
     '',
-    'Publică release-ul v<versiune> pe GitHub cu instalerele din',
-    `${BUNDLE_DIR} (msi, exe, dmg).`,
+    'Publică release-ul v<versiune> pe GitHub cu instalerele platformei alese',
+    `din ${BUNDLE_DIR}.`,
+    '',
+    'Platforma implicită se detectează din sistemul curent:',
+    '  windows  msi, exe',
+    '  macos    dmg, app.tar.gz',
+    '  linux    deb, rpm, AppImage',
+    '',
+    'Scripturi:',
+    '  bun run release            # platforma curentă',
+    '  bun run release:windows    # --platform windows',
+    '  bun run release:macos      # --platform macos',
     '',
     'Necesită GitHub CLI (`gh`) autentificat. Dacă release-ul există deja,',
     'instalerele se adaugă cu --clobber (util pentru al doilea OS).',
     '',
     'Construiește întâi instalerele: bun run installer',
   ].join('\n');
+}
+
+function isPlatform(value: string): value is Platform {
+  return (PLATFORMS as string[]).includes(value);
+}
+
+function defaultPlatform(): Platform {
+  switch (process.platform) {
+    case 'win32':
+      return 'windows';
+    case 'darwin':
+      return 'macos';
+    default:
+      return 'linux';
+  }
+}
+
+/** Extrage platforma din argumente; null dacă argumentele sunt invalide. */
+function parsePlatform(args: string[]): Platform | null {
+  let platform: Platform | null = null;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i] as string;
+    let value: string | undefined;
+    if (arg === '--platform') {
+      value = args[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--platform=')) {
+      value = arg.slice('--platform='.length);
+    } else if (isPlatform(arg)) {
+      value = arg;
+    } else {
+      return null;
+    }
+    if (value === undefined || !isPlatform(value)) {
+      return null;
+    }
+    platform = value;
+  }
+  return platform ?? defaultPlatform();
 }
 
 function versionOf(root: string): string {
@@ -87,17 +146,19 @@ function checkGh(root: string): number {
   return 0;
 }
 
-function artifacts(root: string, version: string): string[] {
+function artifacts(root: string, version: string, platform: Platform): string[] {
   const dir = join(root, BUNDLE_DIR);
   if (!existsSync(dir)) {
     return [];
   }
-  const glob = new Bun.Glob(ARTIFACT_GLOB);
   const files: string[] = [];
-  for (const rel of glob.scanSync({ cwd: dir, onlyFiles: true })) {
-    const name = basename(rel);
-    if (!EXCLUDED.test(name) && name.includes(`_${version}_`)) {
-      files.push(join(dir, rel));
+  for (const pattern of PLATFORM_GLOBS[platform]) {
+    const glob = new Bun.Glob(pattern);
+    for (const rel of glob.scanSync({ cwd: dir, onlyFiles: true })) {
+      const name = basename(rel);
+      if (!EXCLUDED.test(name) && name.includes(`_${version}_`)) {
+        files.push(join(dir, rel));
+      }
     }
   }
   return files.sort();
@@ -109,7 +170,9 @@ export function run(args: string[], root: string): number {
     process.stdout.write(`${usage()}\n`);
     return 0;
   }
-  if (args.length > 0) {
+
+  const platform = parsePlatform(args);
+  if (platform === null) {
     process.stderr.write(`${usage()}\n`);
     return 1;
   }
@@ -128,10 +191,10 @@ export function run(args: string[], root: string): number {
     return ghStatus;
   }
 
-  const files = artifacts(root, version);
+  const files = artifacts(root, version, platform);
   if (files.length === 0) {
     process.stderr.write(
-      `Nu am găsit instalatoare pentru versiunea ${version}. Rulează \`bun run installer\`.\n`,
+      `Nu am găsit instalatoare ${platform} pentru versiunea ${version}. Rulează \`bun run installer\`.\n`,
     );
     return 1;
   }

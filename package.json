@@ -14,7 +14,9 @@
     "tauri": "tauri",
     "installer": "bun run tauri build",
     "increment-version": "bun run scripts/increment-version.ts",
-    "release": "bun scripts/release.ts"
+    "release": "bun scripts/release.ts",
+    "release:windows": "bun scripts/release.ts --platform windows",
+    "release:macos": "bun scripts/release.ts --platform macos"
   },
   "private": true,
   "packageManager": "bun@1.4.5",
