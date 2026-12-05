@@ -65,6 +65,10 @@ describe('UpdateDialog', () => {
     const text: string = fixture.nativeElement.textContent;
     expect(text).toContain('0.10.0');
     expect(text).toContain('Fix pentru rapoarte');
+    const chip: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.wt-update__chip',
+    );
+    expect(chip?.textContent?.trim()).toBe('v0.10.0');
   });
 
   it('butonul „Descarcă și instalează" apelează install()', () => {

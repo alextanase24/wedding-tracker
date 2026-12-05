@@ -241,7 +241,7 @@ describe('App', () => {
     );
     expect(labels).toEqual(['Panou', 'Evenimente']);
     // Setări este fixat în subsol, nu în lista de module.
-    expect(element.querySelector('.wt-sidebar__footer .wt-nav__link')?.textContent).toContain('Setări');
+    expect(element.querySelector('.wt-sidebar__settings')?.textContent).toContain('Setări');
     expect(element.querySelector('.wt-sidebar__divider')).toBeTruthy();
   });
 
@@ -277,7 +277,7 @@ describe('App', () => {
     ).map((node: Element) => node.textContent?.trim() ?? '');
     expect(labels).toEqual(['Panou', 'Evenimente']);
     expect(
-      element.querySelector('.wt-sidebar__footer .wt-nav__link')?.textContent,
+      element.querySelector('.wt-sidebar__settings')?.textContent,
     ).toContain('Setări');
   });
 
@@ -338,7 +338,7 @@ describe('App', () => {
       'ul.wt-nav .wt-nav__link',
     );
     const settingsLink: HTMLElement | null = element.querySelector<HTMLElement>(
-      '.wt-sidebar__footer .wt-nav__link',
+      '.wt-sidebar__settings',
     );
     const toggle: HTMLElement | null = element.querySelector<HTMLElement>('.wt-topbar__toggle');
     expect(moduleLink).toBeTruthy();
@@ -406,12 +406,53 @@ describe('App', () => {
 
     const badge: HTMLElement | null = fixture.nativeElement.querySelector('.wt-sidebar__update');
     expect(badge).toBeTruthy();
+    const chip: HTMLElement | null = badge?.querySelector<HTMLElement>('.wt-sidebar__update-version') ?? null;
+    expect(chip?.textContent?.trim()).toBe('v0.10.0');
     badge?.click();
     fixture.detectChanges();
 
     expect(stub.openDialog).toHaveBeenCalledTimes(1);
     expect(dialogOpen()).toBe(true);
     expect(fixture.nativeElement.querySelector('wt-update-dialog')).toBeTruthy();
+  });
+
+  it('fără versiune nouă, badge-ul rămâne montat dar ascuns și inert', async () => {
+    const available = signal<UpdateInfo | null>(null);
+    const stub = {
+      available: available.asReadonly(),
+      dialogOpen: signal<boolean>(false),
+      installing: signal<boolean>(false),
+      progress: signal<UpdateProgress | null>(null),
+      lastError: signal<UpdateError | null>(null),
+      lastCheckAt: signal<number | null>(null),
+      check: vi.fn().mockResolvedValue(false),
+      install: vi.fn().mockResolvedValue(false),
+      openDialog: vi.fn(),
+      closeDialog: vi.fn(),
+    };
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter([]),
+        providePrimeNG({ theme: { preset: WEDDING_PRESET, options: THEME_OPTIONS } }),
+        MessageService,
+        PrimeDialogService,
+        { provide: BUILD_TIME_TOKEN, useValue: BUILD_TIME_FIXTURE },
+        { provide: UpdateService, useValue: stub },
+      ],
+    }).compileComponents();
+    const fixture: ComponentFixture<App> = TestBed.createComponent(App);
+    await TestBed.inject(EventContextService).load();
+    fixture.detectChanges();
+
+    const badge: HTMLElement | null = fixture.nativeElement.querySelector('.wt-sidebar__update');
+    expect(badge).toBeTruthy();
+    expect(badge?.getAttribute('aria-hidden')).toBe('true');
+    expect(badge?.getAttribute('tabindex')).toBe('-1');
+    badge?.click();
+    fixture.detectChanges();
+    expect(stub.openDialog).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('wt-update-dialog')).toBeNull();
   });
 
   it('regulile proprii de sertar și de lățime sunt în stilele încărcate', async () => {

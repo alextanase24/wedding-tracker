@@ -275,14 +275,96 @@
   border-top: 1px solid var(--p-content-border-color);
 }
 
+.wt-update-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-block: -0.35rem;
+  opacity: 0;
+  translate: 0 4px;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-block 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 200ms;
+}
+
+.wt-update-slot.is-open {
+  grid-template-rows: 1fr;
+  margin-block: 0;
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-block 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0s;
+}
+
+.wt-update-slot__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .wt-sidebar__update {
-  color: var(--wt-accent-chrome);
+  border: 1px solid color-mix(in srgb, var(--wt-accent-chrome) 38%, transparent);
+  background: color-mix(in srgb, var(--wt-accent-chrome) 14%, var(--p-content-background));
+  border-radius: var(--wt-radius);
+  box-shadow: var(--wt-shadow-soft);
+  color: var(--p-text-color);
   font-weight: 600;
 }
 
 .wt-sidebar__update:hover {
-  background: color-mix(in srgb, var(--wt-accent-chrome) 12%, transparent);
+  background: color-mix(in srgb, var(--wt-accent-chrome) 18%, var(--p-content-background));
+  color: var(--p-text-color);
+}
+
+.wt-sidebar__update:focus-visible {
+  outline: 2px solid var(--wt-accent-chrome);
+  outline-offset: 2px;
+}
+
+.wt-sidebar__update-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wt-accent-chrome) 22%, transparent);
   color: var(--wt-accent-chrome);
+}
+
+.wt-sidebar__update-icon .pi {
+  font-size: 0.85rem;
+}
+
+.wt-sidebar__update-version {
+  flex: none;
+  margin-left: auto;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wt-accent-chrome) 20%, transparent);
+  color: var(--p-text-color);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.is-collapsed .wt-sidebar__update-version {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-update-slot,
+  .wt-update-slot.is-open {
+    transition: none;
+    translate: 0 0;
+  }
 }
 
 .is-collapsed .wt-sidebar__name,

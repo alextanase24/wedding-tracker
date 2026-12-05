@@ -98,18 +98,25 @@ import { DialogService } from './shared/dialog/dialog.service';
           </ul>
           <div class="wt-sidebar__footer">
             <div class="wt-sidebar__divider" aria-hidden="true"></div>
-            @if (updates.available(); as update) {
-              <a
-                class="wt-nav__link wt-sidebar__update"
-                href="#"
-                (click)="updates.openDialog(); $event.preventDefault()"
-                [attr.aria-label]="ro.update.aria + ': v' + update.version"
-                [attr.title]="ro.update.badge + ' v' + update.version"
-              >
-                <i class="pi pi-cloud-download" aria-hidden="true"></i>
-                <span class="wt-nav__label">{{ ro.update.badge }}</span>
-              </a>
-            }
+            <div class="wt-update-slot" [class.is-open]="updateVersion() !== null">
+              <div class="wt-update-slot__clip">
+                <a
+                  class="wt-nav__link wt-sidebar__update"
+                  href="#"
+                  (click)="openUpdate($event)"
+                  [attr.aria-label]="updateVersion() === null ? null : ro.update.aria + ': v' + updateVersion()"
+                  [attr.title]="updateVersion() === null ? null : ro.update.badge + ' v' + updateVersion()"
+                  [attr.aria-hidden]="updateVersion() === null ? 'true' : null"
+                  [attr.tabindex]="updateVersion() === null ? '-1' : null"
+                >
+                  <span class="wt-sidebar__update-icon" aria-hidden="true">
+                    <i class="pi pi-cloud-download"></i>
+                  </span>
+                  <span class="wt-nav__label">{{ ro.update.badge }}</span>
+                  <span class="wt-sidebar__update-version">v{{ updateVersion() }}</span>
+                </a>
+              </div>
+            </div>
             <a
               class="wt-nav__link wt-sidebar__settings"
               [routerLink]="settingsItem.path"
@@ -282,6 +289,15 @@ export class App {
   protected readonly toast: ToastService = inject(ToastService);
   protected readonly updates: UpdateService = inject(UpdateService);
   protected readonly connectivity: ConnectivityService = inject(ConnectivityService);
+
+  /** Versiunea disponibilă, sau null când nu există actualizare. */
+  protected readonly updateVersion = computed<string | null>(() => this.updates.available()?.version ?? null);
+
+  /** Deschide dialogul de actualizare doar când există o versiune nouă. */
+  protected openUpdate(event: MouseEvent): void {
+    event.preventDefault();
+    if (this.updateVersion() !== null) this.updates.openDialog();
+  }
 
   /** Modulul Setări, randat separat în subsolul barei laterale. */
   protected get settingsItem(): NavModule {

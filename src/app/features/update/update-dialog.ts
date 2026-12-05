@@ -28,17 +28,19 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
         (keydown)="trapFocus($event)"
       >
         <header class="wt-update__head">
-          <i class="pi pi-download wt-update__icon" aria-hidden="true"></i>
+          <span class="wt-update__icon" aria-hidden="true">
+            <i class="pi pi-download"></i>
+          </span>
           <h2 id="wt-update-title" class="wt-update__title">
             {{ ro.update.dialog.title }}
           </h2>
+          @if (updates.available(); as info) {
+            <span class="wt-update__chip">v{{ info.version }}</span>
+          }
         </header>
 
-        @if (updates.available(); as info) {
-          <p class="wt-update__version">v{{ info.version }}</p>
-          @if (info.notes) {
-            <p class="wt-update__notes">{{ info.notes }}</p>
-          }
+        @if (updates.available()?.notes) {
+          <p class="wt-update__notes">{{ updates.available()?.notes }}</p>
         }
 
         @if (updates.installing()) {
@@ -68,7 +70,7 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
         <footer class="wt-update__actions">
           <button
             type="button"
-            class="wt-button wt-button--text"
+            class="wt-button wt-button--ghost"
             [disabled]="updates.installing()"
             (click)="updates.closeDialog()"
           >
@@ -114,6 +116,7 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
       background: var(--p-content-background);
       color: var(--p-text-color);
       border: 1px solid var(--p-content-border-color);
+      border-top: 2px solid var(--wt-accent-chrome);
       border-radius: var(--p-border-radius-lg);
       box-shadow: var(--wt-shadow-soft);
     }
@@ -126,11 +129,23 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
     .wt-update__head {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
 
     .wt-update__icon {
-      color: var(--p-primary-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      flex: none;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--wt-accent-chrome) 22%, transparent);
+      color: var(--wt-accent-chrome);
+    }
+
+    .wt-update__icon .pi {
+      font-size: 0.85rem;
     }
 
     .wt-update__title {
@@ -139,10 +154,16 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
       font-weight: 600;
     }
 
-    .wt-update__version {
-      margin: 0;
-      color: var(--p-text-muted-color);
-      font-size: 0.9rem;
+    .wt-update__chip {
+      flex: none;
+      margin-left: auto;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--wt-accent-chrome) 20%, transparent);
+      color: var(--p-text-color);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
     .wt-update__notes {
@@ -163,12 +184,12 @@ import { UpdateProgress, UpdateService } from '../../core/services/update.servic
       height: 100%;
       border-radius: inherit;
       background: var(--p-primary-color);
-      transition: width 160ms ease-out;
+      transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .wt-update__bar.is-indeterminate {
       width: 40%;
-      animation: wt-update-slide 1.2s ease-in-out infinite;
+      animation: wt-update-slide 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
     }
 
     .wt-update__status,
