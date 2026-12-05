@@ -94,6 +94,70 @@ describe('isCurrentArtifact', () => {
 });
 
 describe('platformEntries', () => {
+  it('ia semnătura Windows din *-setup.exe.sig', () => {
+    expect(
+      platformEntries('o/r', 'v1.2.3', '1.2.3', [
+        { name: 'app_1.2.3_x64-setup.exe', signature: 'sig-windows' },
+        { name: 'app_1.2.3_x64_en-US.msi', signature: 'sig-msi' },
+      ]),
+    ).toEqual({
+      'windows-x86_64': {
+        signature: 'sig-windows',
+        url: 'https://github.com/o/r/releases/download/v1.2.3/app_1.2.3_x64-setup.exe',
+      },
+    });
+  });
+
+  it('aruncă dacă există doar .msi.sig, fără .exe semnat', () => {
+    expect(() =>
+      platformEntries('o/r', 'v1.2.3', '1.2.3', [
+        { name: 'app_1.2.3_x64_en-US.msi', signature: 'sig-msi' },
+      ]),
+    ).toThrow(/msi/i);
+  });
+
+  it('preferă .exe.sig al versiunii curente în locul unui .exe.sig vechi', () => {
+    expect(
+      platformEntries('o/r', 'v1.2.3', '1.2.3', [
+        { name: 'app_1.2.2_x64-setup.exe', signature: 'sig-old' },
+        { name: 'app_1.2.3_x64-setup.exe', signature: 'sig-windows' },
+      ]),
+    ).toEqual({
+      'windows-x86_64': {
+        signature: 'sig-windows',
+        url: 'https://github.com/o/r/releases/download/v1.2.3/app_1.2.3_x64-setup.exe',
+      },
+    });
+  });
+
+  it('preferă .exe.sig în locul unui .nsis.zip.sig legacy', () => {
+    expect(
+      platformEntries('o/r', 'v1.2.3', '1.2.3', [
+        { name: 'app_1.2.3_x64-setup.nsis.zip', signature: 'sig-legacy' },
+        { name: 'app_1.2.3_x64-setup.exe', signature: 'sig-windows' },
+      ]),
+    ).toEqual({
+      'windows-x86_64': {
+        signature: 'sig-windows',
+        url: 'https://github.com/o/r/releases/download/v1.2.3/app_1.2.3_x64-setup.exe',
+      },
+    });
+  });
+
+  it('acceptă *-setup.nsis.zip.sig legacy când lipsește .exe', () => {
+    expect(
+      platformEntries('o/r', 'v1.2.3', '1.2.3', [
+        { name: 'app_1.2.3_x64-setup.nsis.zip', signature: 'sig-legacy' },
+        { name: 'app_1.2.3_x64-setup.exe', signature: null },
+      ]),
+    ).toEqual({
+      'windows-x86_64': {
+        signature: 'sig-legacy',
+        url: 'https://github.com/o/r/releases/download/v1.2.3/app_1.2.3_x64-setup.nsis.zip',
+      },
+    });
+  });
+
   it('ia semnătura Windows din *-setup.nsis.zip.sig', () => {
     expect(
       platformEntries('o/r', 'v1.2.3', '1.2.3', [

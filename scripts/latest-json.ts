@@ -83,6 +83,35 @@ export function isCurrentArtifact(name: string, version: string): boolean {
   return !/_\d+\.\d+\.\d+_/.test(name) || name.includes(`_${version}_`);
 }
 
+/** Alege un singur artefact semnat pentru sufixul dat, preferând versiunea curentă. */
+function selectArtifact(
+  key: string,
+  artifacts: Artifact[],
+  suffix: string,
+  version: string,
+): { artifact: Artifact; signature: string; exact: boolean } | null {
+  const candidates = artifacts.filter(
+    (item) => item.name.endsWith(suffix) && item.signature !== null,
+  );
+  if (candidates.length === 0) {
+    return null;
+  }
+  const versioned = candidates.filter((item) => item.name.includes(`_${version}_`));
+  const pool = versioned.length > 0 ? versioned : candidates;
+  if (pool.length > 1) {
+    throw new Error(
+      `Artefacte ambigue pentru ${key}: ${pool.map((item) => item.name).join(', ')}. Păstrează un singur build al versiunii ${version}.`,
+    );
+  }
+  const [artifact] = pool;
+  return artifact === undefined || artifact.signature === null
+    ? null
+    : { artifact, signature: artifact.signature, exact: versioned.length > 0 };
+}
+
+/** Windows: updaterul instalează NSIS (.exe), nu MSI; .nsis.zip rămâne fallback legacy. */
+const WINDOWS_ARTIFACT = /(-setup\.exe|-setup\.nsis\.zip|\.msi)$/;
+
 /** Extrage intrările de updater din artefactele semnate ale versiunii. */
 export function platformEntries(
   repo: string,
@@ -90,30 +119,31 @@ export function platformEntries(
   version: string,
   artifacts: Artifact[],
 ): Record<string, PlatformEntry> {
-  const rules: Array<{ key: string; suffix: string }> = [
-    { key: PLATFORM_KEYS.windows, suffix: '-setup.nsis.zip' },
-    { key: PLATFORM_KEYS.macos, suffix: '.app.tar.gz' },
-  ];
+  const url = (name: string): string =>
+    `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(name)}`;
   const result: Record<string, PlatformEntry> = {};
-  for (const rule of rules) {
-    const candidates = artifacts.filter(
-      (item) => item.name.endsWith(rule.suffix) && item.signature !== null,
+
+  const exe = selectArtifact(PLATFORM_KEYS.windows, artifacts, '-setup.exe', version);
+  const legacy = selectArtifact(PLATFORM_KEYS.windows, artifacts, '-setup.nsis.zip', version);
+  const windows = exe?.exact === true ? exe : legacy?.exact === true ? legacy : (exe ?? legacy);
+  if (windows !== null) {
+    result[PLATFORM_KEYS.windows] = {
+      signature: windows.signature,
+      url: url(windows.artifact.name),
+    };
+  } else if (artifacts.some((item) => WINDOWS_ARTIFACT.test(item.name))) {
+    throw new Error(
+      `Nu am găsit installer .exe semnat pentru ${PLATFORM_KEYS.windows}; .msi nu poate fi instalat de updater. Setează TAURI_SIGNING_PRIVATE_KEY la build.`,
     );
-    const versioned = candidates.filter((item) => item.name.includes(`_${version}_`));
-    const pool = versioned.length > 0 ? versioned : candidates;
-    if (pool.length > 1) {
-      throw new Error(
-        `Artefacte ambigue pentru ${rule.key}: ${pool.map((item) => item.name).join(', ')}. Păstrează un singur build al versiunii ${version}.`,
-      );
-    }
-    const artifact = pool[0];
-    if (artifact === undefined || artifact.signature === null) {
-      continue;
-    }
-    result[rule.key] = {
-      signature: artifact.signature,
-      url: `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(artifact.name)}`,
+  }
+
+  const macos = selectArtifact(PLATFORM_KEYS.macos, artifacts, '.app.tar.gz', version);
+  if (macos !== null) {
+    result[PLATFORM_KEYS.macos] = {
+      signature: macos.signature,
+      url: url(macos.artifact.name),
     };
   }
+
   return result;
 }
